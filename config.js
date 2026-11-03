@@ -9,5 +9,5 @@
 //       serverUrl: "https://bingo-royale.your-subdomain.workers.dev"
 //
 window.BINGO_CONFIG = {
-  serverUrl: ""
+  serverUrl: "https://bingo-royale.pages.dev/"
 };
