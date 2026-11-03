@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>BINGO ROYALE — Multiplayer Bingo</title>
+  <meta name="description" content="Real-time multiplayer Bingo for 3–10 players. Create a private room, share the code, and race to BINGO!" />
+  <meta name="theme-color" content="#060b24" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bingo Royale" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="config.js"></script>
+</head>
+<body>
+  <canvas id="bg-particles" aria-hidden="true"></canvas>
+
+  <!-- Global sound toggle -->
+  <button id="btn-mute" class="icon-btn mute-btn" title="Mute / unmute" aria-label="Mute or unmute sounds">🔊</button>
+
+  <!-- ═════════════ MAIN MENU ═════════════ -->
+  <section id="screen-menu" class="screen active" aria-label="Main menu">
+    <div class="menu-wrap">
+      <div class="hero">
+        <div class="hero-balls" aria-hidden="true">
+          <span class="hball b">B<small>7</small></span>
+          <span class="hball i">I<small>22</small></span>
+          <span class="hball n">N<small>38</small></span>
+          <span class="hball g">G<small>51</small></span>
+          <span class="hball o">O<small>69</small></span>
+        </div>
+        <h1 class="logo"><span class="logo-top">BINGO</span><span class="logo-bottom">ROYALE</span></h1>
+        <p class="tagline">Real-time multiplayer bingo for 3 – 10 players</p>
+      </div>
+
+      <div id="resume-card" class="glass resume-card hidden">
+        <div>
+          <div class="eyebrow">Game in progress</div>
+          <div id="resume-text" class="resume-text"></div>
+        </div>
+        <div class="resume-actions">
+          <button id="btn-resume" class="btn btn-gold">REJOIN</button>
+          <button id="btn-forget" class="btn btn-ghost btn-sm" title="Forget this session">✕</button>
+        </div>
+      </div>
+
+      <nav class="menu-buttons">
+        <button class="btn btn-gold btn-xl" data-goto="screen-create"><span>👑</span> CREATE GAME</button>
+        <button class="btn btn-blue btn-xl" data-goto="screen-join"><span>🎟️</span> JOIN GAME</button>
+        <div class="menu-row">
+          <button class="btn btn-glass" data-goto="screen-howto">📖 HOW TO PLAY</button>
+          <button class="btn btn-glass" data-goto="screen-settings">⚙️ SETTINGS</button>
+        </div>
+      </nav>
+      <button id="btn-install" class="btn btn-ghost btn-sm hidden">📲 Install app</button>
+    </div>
+  </section>
+
+  <!-- ═════════════ CREATE GAME ═════════════ -->
+  <section id="screen-create" class="screen" aria-label="Create game">
+    <div class="panel-page">
+      <header class="page-head">
+        <button class="icon-btn" data-goto="screen-menu" aria-label="Back">←</button>
+        <h2>Create a Room</h2>
+      </header>
+      <form id="form-create" class="glass form-card" autocomplete="off">
+        <label class="field">
+          <span class="field-label">Maximum players <b id="max-players-out">10</b></span>
+          <input id="create-max" type="range" min="3" max="10" value="10" />
+          <span class="range-ticks"><i>3</i><i>10</i></span>
+        </label>
+
+        <div class="field">
+          <span class="field-label">Winning pattern (first round)</span>
+          <div id="create-patterns" class="pattern-picker"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Ball drawing</span>
+          <div class="segmented" id="create-mode">
+            <button type="button" data-val="manual" class="on">🖐 Manual</button>
+            <button type="button" data-val="auto">⚡ Automatic</button>
+          </div>
+          <div class="segmented small" id="create-interval">
+            <button type="button" data-val="5">5s</button>
+            <button type="button" data-val="10" class="on">10s</button>
+            <button type="button" data-val="15">15s</button>
+            <button type="button" data-val="20">20s</button>
+          </div>
+        </div>
+
+        <label class="switch-row">
+          <span>Allow late joining during a round</span>
+          <input id="create-late" type="checkbox" class="switch" />
+        </label>
+
+        <p class="hint">You'll be the <b>host</b>: you run the draws and see every card. Want to play too? Join from another device or tab with a nickname.</p>
+        <button class="btn btn-gold btn-lg btn-block" type="submit" id="btn-create-room">CREATE ROOM</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ═════════════ JOIN GAME ═════════════ -->
+  <section id="screen-join" class="screen" aria-label="Join game">
+    <div class="panel-page">
+      <header class="page-head">
+        <button class="icon-btn" data-goto="screen-menu" aria-label="Back">←</button>
+        <h2>Join a Room</h2>
+      </header>
+      <form id="form-join" class="glass form-card" autocomplete="off">
+        <label class="field">
+          <span class="field-label">Room code</span>
+          <input id="join-code" class="code-input" maxlength="6" placeholder="ABC123" inputmode="text" autocapitalize="characters" spellcheck="false" required />
+        </label>
+        <label class="field">
+          <span class="field-label">Your nickname</span>
+          <input id="join-name" class="text-input" maxlength="16" placeholder="Lucky Lou" required />
+        </label>
+        <div id="join-info" class="join-info"></div>
+        <button class="btn btn-blue btn-lg btn-block" type="submit" id="btn-join-room">JOIN GAME</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ═════════════ HOW TO PLAY ═════════════ -->
+  <section id="screen-howto" class="screen" aria-label="How to play">
+    <div class="panel-page wide">
+      <header class="page-head">
+        <button class="icon-btn" data-goto="screen-menu" aria-label="Back">←</button>
+        <h2>How to Play</h2>
+      </header>
+      <div class="howto-grid">
+        <article class="glass howto-card"><div class="howto-num">1</div><h3>Gather 3–10 players</h3><p>The host taps <b>CREATE GAME</b> and shares the six-character room code or link. Everyone else taps <b>JOIN GAME</b> and picks a nickname.</p></article>
+        <article class="glass howto-card"><div class="howto-num">2</div><h3>Get your card</h3><p>Each player gets a unique 5×5 card. Columns hold <b>B</b> 1–15, <b>I</b> 16–30, <b>N</b> 31–45, <b>G</b> 46–60, <b>O</b> 61–75. The centre is a free space.</p></article>
+        <article class="glass howto-card"><div class="howto-num">3</div><h3>Daub called numbers</h3><p>Balls are drawn from the machine for everyone at the same moment. Tap a number on your card to mark it. You can only mark numbers that have been called.</p></article>
+        <article class="glass howto-card"><div class="howto-num">4</div><h3>Shout BINGO!</h3><p>Complete the round's pattern and hit the big <b>BINGO!</b> button. The server checks your card. A wrong call just says <i>NOT YET BINGO!</i> and play goes on.</p></article>
+        <article class="glass howto-card"><div class="howto-num">5</div><h3>Score points</h3><p>1st valid Bingo <b>100</b> pts, 2nd <b>70</b>, 3rd <b>50</b>, everyone after <b>25</b>. The round continues until everyone has won or the host ends it. Scores carry across rounds.</p></article>
+        <article class="glass howto-card"><div class="howto-num">6</div><h3>Patterns</h3><div id="howto-patterns" class="howto-patterns"></div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ SETTINGS ═════════════ -->
+  <section id="screen-settings" class="screen" aria-label="Settings">
+    <div class="panel-page">
+      <header class="page-head">
+        <button class="icon-btn" data-goto="screen-menu" aria-label="Back">←</button>
+        <h2>Settings</h2>
+      </header>
+      <div class="glass form-card">
+        <label class="switch-row"><span>🔊 Sound effects</span><input id="set-sound" type="checkbox" class="switch" /></label>
+        <label class="field"><span class="field-label">Volume</span><input id="set-volume" type="range" min="0" max="100" /></label>
+        <label class="switch-row"><span>🗣️ Voice announcer (reads each ball)</span><input id="set-voice" type="checkbox" class="switch" /></label>
+        <label class="switch-row"><span>✨ Highlight called numbers on my card</span><input id="set-hints" type="checkbox" class="switch" /></label>
+        <label class="switch-row"><span>🐢 Reduce motion</span><input id="set-motion" type="checkbox" class="switch" /></label>
+        <label class="field"><span class="field-label">Default nickname</span><input id="set-name" class="text-input" maxlength="16" placeholder="Lucky Lou" /></label>
+        <button id="btn-test-sound" class="btn btn-glass btn-block" type="button">▶ Test sounds</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ PLAYER LOBBY ═════════════ -->
+  <section id="screen-lobby" class="screen" aria-label="Waiting lobby">
+    <div class="panel-page wide">
+      <header class="game-top">
+        <button class="icon-btn" data-action="leave" aria-label="Back to menu">←</button>
+        <div class="room-chip">ROOM <b class="js-code"></b></div>
+        <div class="conn-pill js-conn"><i></i><span>Connecting…</span></div>
+      </header>
+      <div class="lobby-grid">
+        <div class="glass lobby-main">
+          <div class="eyebrow">Round <span class="js-round">1</span></div>
+          <h2 class="lobby-title">Waiting for the host to start…</h2>
+          <p class="lobby-sub"><span class="js-player-count">0</span> / <span class="js-max">10</span> players · minimum 3 to start</p>
+          <div class="lobby-pattern"><span>Pattern:</span> <b class="js-pattern-name"></b><div class="mini-pattern js-pattern-mini"></div></div>
+          <ul id="lobby-players" class="player-list"></ul>
+          <div class="waiting-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+        <div class="glass lobby-card">
+          <div class="eyebrow">Your card · <b class="js-myname"></b></div>
+          <div id="lobby-card" class="bingo-card preview"></div>
+          <div class="lobby-score">Total score <b class="js-myscore">0</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ PLAYER GAME ═════════════ -->
+  <section id="screen-game" class="screen" aria-label="Game">
+    <header class="game-top">
+      <button class="icon-btn" data-action="leave" aria-label="Back to menu">←</button>
+      <div class="me-chip"><span class="avatar js-avatar"></span><b class="js-myname"></b><span class="me-score"><b class="js-myscore">0</b> pts</span></div>
+      <div class="room-chip">ROOM <b class="js-code"></b></div>
+      <div class="status-pill js-status">Waiting</div>
+      <div class="conn-pill js-conn"><i></i><span>Connecting…</span></div>
+    </header>
+
+    <div class="game-grid">
+      <aside class="glass panel machine-panel">
+        <div class="machine-wrap">
+          <canvas class="ball-machine" width="360" height="360" aria-label="Bingo ball machine"></canvas>
+          <div class="chute"></div>
+        </div>
+        <div class="current-ball-wrap">
+          <div class="current-ball js-current-ball empty"><span class="cb-letter"></span><span class="cb-num">–</span></div>
+          <div class="current-meta">
+            <div class="eyebrow">Latest ball</div>
+            <div class="remaining"><b class="js-remaining">75</b> balls left</div>
+            <div class="countdown js-countdown hidden"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="cd-track"/><circle cx="18" cy="18" r="15.5" class="cd-bar"/></svg><span class="cd-text">10</span></div>
+          </div>
+        </div>
+        <div class="recent-strip js-recent"></div>
+      </aside>
+
+      <main class="card-zone">
+        <div class="pattern-banner glass"><div class="mini-pattern js-pattern-mini"></div><div><div class="eyebrow">Round <span class="js-round">1</span> · Pattern</div><b class="js-pattern-name"></b></div></div>
+        <div id="game-card" class="bingo-card"></div>
+        <button id="btn-bingo" class="bingo-btn" aria-label="Call BINGO">BINGO!</button>
+        <div class="won-banner js-won hidden"></div>
+      </main>
+
+      <aside class="side-col">
+        <details class="glass panel collapsible" open>
+          <summary><span>🏆 Leaderboard</span><i class="chev">▾</i></summary>
+          <ol class="leaderboard js-leaderboard"></ol>
+        </details>
+        <details class="glass panel collapsible" open>
+          <summary><span>🎱 Called numbers</span><i class="chev">▾</i></summary>
+          <div class="called-board js-called-board"></div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═════════════ HOST DASHBOARD ═════════════ -->
+  <section id="screen-host" class="screen" aria-label="Host dashboard">
+    <header class="game-top host-top">
+      <button class="icon-btn" data-action="leave" aria-label="Back to menu">←</button>
+      <div class="host-badge">👑 HOST</div>
+      <div class="room-code-big">
+        <span class="eyebrow">Room code</span>
+        <b class="js-code">------</b>
+      </div>
+      <div class="share-btns">
+        <button class="btn btn-glass btn-sm" id="btn-copy-code">📋 Code</button>
+        <button class="btn btn-glass btn-sm" id="btn-copy-link">🔗 Link</button>
+        <button class="btn btn-glass btn-sm hidden" id="btn-share">📤 Share</button>
+      </div>
+      <div class="status-pill js-status">Lobby</div>
+      <div class="conn-pill js-conn"><i></i><span>Connecting…</span></div>
+    </header>
+
+    <div class="host-grid">
+      <!-- Controls -->
+      <aside class="glass panel host-controls">
+        <h3 class="panel-title">Game controls</h3>
+        <div class="ctrl-grid">
+          <button class="btn btn-gold ctrl" data-cmd="start" id="hc-start">▶ START GAME</button>
+          <button class="btn btn-blue ctrl" data-cmd="draw" id="hc-draw">🎱 DRAW BALL</button>
+          <button class="btn btn-glass ctrl" id="hc-auto">⚡ AUTO DRAW: <b>OFF</b></button>
+          <div class="segmented small" id="hc-interval">
+            <button type="button" data-val="5">5s</button>
+            <button type="button" data-val="10">10s</button>
+            <button type="button" data-val="15">15s</button>
+            <button type="button" data-val="20">20s</button>
+          </div>
+          <button class="btn btn-glass ctrl" data-cmd="pause" id="hc-pause">⏸ PAUSE GAME</button>
+          <button class="btn btn-glass ctrl" data-cmd="resume" id="hc-resume">⏯ RESUME GAME</button>
+          <button class="btn btn-glass ctrl" data-cmd="endRound" id="hc-endround">🏁 END ROUND</button>
+          <button class="btn btn-blue ctrl" data-cmd="nextRound" id="hc-next">⏭ NEXT ROUND</button>
+          <button class="btn btn-danger-ghost ctrl" data-cmd="restart" id="hc-restart">↺ RESTART GAME</button>
+          <button class="btn btn-danger ctrl" data-cmd="endGame" id="hc-end">⏹ END GAME</button>
+        </div>
+
+        <h3 class="panel-title">Round settings</h3>
+        <div class="field">
+          <span class="field-label">Winning pattern <small class="js-pattern-lock"></small></span>
+          <div id="host-patterns" class="pattern-picker compact"></div>
+        </div>
+        <label class="field">
+          <span class="field-label">Max players <b id="host-max-out">10</b></span>
+          <input id="host-max" type="range" min="3" max="10" />
+        </label>
+        <label class="switch-row"><span>Allow late joining</span><input id="host-late" type="checkbox" class="switch" /></label>
+      </aside>
+
+      <!-- Machine + board -->
+      <main class="host-center">
+        <div class="glass panel host-machine">
+          <div class="machine-wrap">
+            <canvas class="ball-machine" width="360" height="360" aria-label="Bingo ball machine"></canvas>
+            <div class="chute"></div>
+          </div>
+          <div class="current-ball-wrap">
+            <div class="current-ball js-current-ball empty"><span class="cb-letter"></span><span class="cb-num">–</span></div>
+            <div class="current-meta">
+              <div class="eyebrow">Round <span class="js-round">1</span> · <span class="js-pattern-name"></span></div>
+              <div class="remaining"><b class="js-remaining">75</b> balls left · <b class="js-drawn-count">0</b> drawn</div>
+              <div class="countdown js-countdown hidden"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="cd-track"/><circle cx="18" cy="18" r="15.5" class="cd-bar"/></svg><span class="cd-text">10</span></div>
+            </div>
+          </div>
+          <div class="recent-strip js-recent"></div>
+        </div>
+        <div class="glass panel">
+          <h3 class="panel-title">Called numbers</h3>
+          <div class="called-board js-called-board"></div>
+        </div>
+        <div class="glass panel">
+          <h3 class="panel-title">Observer · all player cards</h3>
+          <div id="observer-grid" class="observer-grid"></div>
+        </div>
+      </main>
+
+      <!-- Players / claims / leaderboard -->
+      <aside class="side-col">
+        <div class="glass panel">
+          <h3 class="panel-title">Players <span class="count-badge"><span class="js-player-count">0</span>/<span class="js-max">10</span></span></h3>
+          <ul id="host-players" class="player-list host"></ul>
+          <p class="hint js-start-hint"></p>
+        </div>
+        <div class="glass panel">
+          <h3 class="panel-title">🏆 Leaderboard</h3>
+          <ol class="leaderboard js-leaderboard"></ol>
+        </div>
+        <div class="glass panel">
+          <h3 class="panel-title">📣 Bingo claims</h3>
+          <ul id="host-claims" class="claims-log"></ul>
+        </div>
+        <details class="glass panel collapsible">
+          <summary><span>📜 Round history</span><i class="chev">▾</i></summary>
+          <ul id="host-history" class="history-log"></ul>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ═════════════ OVERLAYS ═════════════ -->
+  <div id="overlay-countdown" class="overlay countdown-overlay hidden" aria-live="assertive">
+    <div class="cd-big"></div>
+  </div>
+
+  <div id="overlay-notyet" class="overlay notyet-overlay hidden" aria-live="assertive">
+    <div class="notyet-box">NOT YET<br />BINGO!</div>
+  </div>
+
+  <div id="overlay-victory" class="overlay victory-overlay hidden" aria-live="assertive">
+    <canvas id="fx-canvas"></canvas>
+    <div class="victory-box">
+      <div class="victory-crown">👑</div>
+      <div class="victory-title">BINGO!</div>
+      <div class="victory-name"></div>
+      <div class="victory-sub"></div>
+      <button class="btn btn-gold" id="btn-victory-close">CONTINUE</button>
+    </div>
+  </div>
+
+  <div id="overlay-summary" class="overlay summary-overlay hidden">
+    <div class="glass summary-box">
+      <div class="summary-title"></div>
+      <div class="summary-reason"></div>
+      <ol class="leaderboard big js-summary-board"></ol>
+      <div class="summary-actions">
+        <button class="btn btn-gold" id="btn-summary-close">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal" class="overlay modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="glass modal-box">
+      <h3 class="modal-title"></h3>
+      <p class="modal-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-glass" id="modal-cancel">Cancel</button>
+        <button class="btn btn-gold" id="modal-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

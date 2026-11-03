@@ -1,0 +1,35 @@
+{
+  // BINGO ROYALE — Cloudflare Worker + Durable Objects configuration
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bingo-royale",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-10-01",
+
+  // The Worker also serves the frontend from /public, so the workers.dev URL
+  // is a complete, playable site on its own. Requests that don't match a file
+  // (e.g. /api/*) fall through to the Worker code.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+
+  // One Durable Object instance per room code = isolated, server-authoritative room state.
+  "durable_objects": {
+    "bindings": [
+      { "name": "BINGO_ROOM", "class_name": "BingoRoom" }
+    ]
+  },
+
+  // SQLite-backed Durable Objects (required on the Workers Free plan, recommended everywhere).
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["BingoRoom"] }
+  ],
+
+  "vars": {
+    // Comma-separated list of origins allowed to call the API, e.g.
+    // "https://bingo-royale.pages.dev,https://bingo.example.com". "*" allows any origin.
+    "ALLOWED_ORIGINS": "*"
+  },
+
+  "observability": { "enabled": true }
+}

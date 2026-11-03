@@ -1,0 +1,16 @@
+{
+  "name": "bingo-royale",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time multiplayer Bingo (3–10 players) on Cloudflare Workers + Durable Objects",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "pages:deploy": "wrangler pages deploy public --project-name bingo-royale",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.40.0"
+  }
+}
