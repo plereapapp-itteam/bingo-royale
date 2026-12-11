@@ -582,3 +582,10 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 @media (prefers-reduced-motion: reduce) { .hball, .bingo-btn, .bingo-btn::after { animation: none; } }
 .host-center .called-board { max-width: 860px; margin: 0 auto; }
+
+/* "Tap to turn on sound" — browsers block audio until the page is tapped */
+.sound-gate { position: fixed; z-index: 70; left: 50%; bottom: calc(20px + var(--safe-bottom)); transform: translateX(-50%); border: 0; border-radius: 999px; padding: .85em 1.5em;
+  font-weight: 800; font-size: 1rem; letter-spacing: .03em; color: #2a1a00; background: linear-gradient(180deg, var(--gold-2), var(--gold) 55%, var(--gold-3));
+  box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 30px rgba(245,197,66,.55); animation: gatePulse 1.6s ease-in-out infinite; white-space: nowrap; }
+@keyframes gatePulse { 50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 50px rgba(245,197,66,.85); } }
+@media (max-width: 820px) { .sound-gate { bottom: calc(96px + var(--safe-bottom)); font-size: .9rem; } }

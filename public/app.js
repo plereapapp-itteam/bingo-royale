@@ -108,6 +108,26 @@
       src.connect(f); f.connect(g); g.connect(this.master);
       src.start(t);
     },
+    // Full draw sequence, timed to the caller animation: blower whirr + clacking balls (0–1.2 s),
+    // a "pop" as the ball leaves the globe (0.75 s). The chime and voice follow at 1.35 s.
+    drawing() {
+      if (!this.ok()) return;
+      const c = this.ctx, t = c.currentTime;
+      const len = Math.floor(c.sampleRate * 1.3), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = c.createBufferSource(); src.buffer = buf;
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.8;
+      f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1400, t + 0.6); f.frequency.linearRampToValueAtTime(700, t + 1.2);
+      const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.15); g.gain.setValueAtTime(0.22, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.25);
+      src.connect(f); f.connect(g); g.connect(this.master); src.start(t);
+      for (let i = 0; i < 22; i++) {
+        const w = Math.random() * 1.1;
+        this.tone(1800 + Math.random() * 2200, 0.035, { type: 'triangle', vol: 0.07 + Math.random() * 0.1, when: w });
+      }
+      this.tone(190, 0.18, { type: 'sine', vol: 0.55, glide: 70, when: 0.75 });
+      this.noise(0.06, 0.25, 0.75, 1800);
+      this.tone(1320, 0.12, { type: 'sine', vol: 0.18, glide: 1760, when: 0.8 });
+    },
     rattle() { if (!this.ok()) return; for (let i = 0; i < 9; i++) this.tone(300 + Math.random() * 500, 0.05, { type: 'triangle', vol: 0.12, when: i * 0.07 }); this.noise(0.7, 0.12, 0, 2500); },
     ball() { if (!this.ok()) return; [784, 988, 1175].forEach((f, i) => this.tone(f, 0.9, { type: 'triangle', vol: 0.32, when: i * 0.06 })); this.tone(1568, 1.2, { vol: 0.12, when: 0.18 }); },
     mark() { if (!this.ok()) return; this.tone(880, 0.12, { type: 'sine', vol: 0.4, glide: 440 }); this.noise(0.05, 0.15, 0, 3000); },
@@ -125,16 +145,51 @@
       for (let i = 0; i < 6; i++) this.noise(0.4, 0.18, 1 + i * 0.35, 800 + Math.random() * 1500);
     },
   };
+  // Caller voice (browser speech synthesis). Picks the clearest English voice available and
+  // calls the ball bingo-hall style: "B, 12. B, one, two."
+  const Voice = {
+    voice: null,
+    ok: 'speechSynthesis' in window,
+    pick() {
+      if (!this.ok) return;
+      const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+      const prefs = [/Google US English/i, /Samantha/i, /Daniel/i, /Aria|Jenny|Guy/i, /Google UK English Male/i, /en-US/i, /en-GB/i];
+      this.voice = prefs.map((re) => vs.find((v) => re.test(v.name) || re.test(v.lang))).find(Boolean) || vs[0] || null;
+    },
+    unlock() {
+      // iOS/Safari only allow speech after a tap: speak a silent word once inside the gesture.
+      if (!this.ok || this.unlocked) return;
+      this.unlocked = true;
+      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { /* ignore */ }
+    },
+    say(text) {
+      if (!this.ok || !settings.voice || !settings.sound) return;
+      try {
+        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        if (!this.voice) this.pick();
+        if (this.voice) u.voice = this.voice;
+        u.lang = this.voice?.lang || 'en-US';
+        u.rate = 0.9; u.pitch = 0.95; u.volume = Math.min(1, settings.volume / 100 + 0.15);
+        setTimeout(() => speechSynthesis.speak(u), 60); // Chrome drops a speak() issued right after cancel()
+      } catch { /* ignore */ }
+    },
+  };
+  if (Voice.ok) { Voice.pick(); speechSynthesis.addEventListener?.('voiceschanged', () => Voice.pick()); }
   function speakBall(n) {
-    if (!settings.voice || !settings.sound || !('speechSynthesis' in window)) return;
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(`${letterFor(n)}. ${n}`);
-      u.rate = 0.92; u.pitch = 1; u.volume = Math.min(1, settings.volume / 100 + 0.1);
-      speechSynthesis.speak(u);
-    } catch { /* ignore */ }
+    const L = letterFor(n);
+    Voice.say(n > 9 ? `${L}, ${n}. ${L}, ${String(n).split('').join(', ')}.` : `${L}, ${n}.`);
   }
-  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => Sound.unlock(), { passive: true }));
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { Sound.unlock(); Voice.unlock(); setTimeout(updateSoundGate, 400); }, { passive: true }));
+  // Browsers block audio until the page is tapped — show a button until sound is unlocked.
+  function updateSoundGate() {
+    const gate = document.getElementById('sound-gate');
+    if (!gate) return;
+    const onGameScreen = !!document.querySelector('#screen-game.active, #screen-lobby.active, #screen-host.active');
+    const running = Sound.ctx && Sound.ctx.state === 'running';
+    gate.classList.toggle('hidden', !(onGameScreen && settings.sound && !running));
+  }
+  setInterval(updateSoundGate, 1000);
 
   // ═════════════════════════════════════════════════════════
   //  BACKGROUND PARTICLES
@@ -715,8 +770,10 @@
   $('#set-hints').onchange = (e) => { settings.hints = e.target.checked; saveSettings(); if (S) render(); };
   $('#set-motion').onchange = (e) => { settings.reduceMotion = e.target.checked; saveSettings(); applySettingsUI(); };
   $('#set-name').onchange = (e) => { settings.nickname = e.target.value.trim().slice(0, 16); saveSettings(); applySettingsUI(); };
-  $('#btn-test-sound').onclick = () => { Sound.unlock(); setTimeout(() => { Sound.ball(); setTimeout(() => Sound.mark(), 700); setTimeout(() => Sound.win(), 1100); speakBall(42); }, 60); };
+  $('#btn-test-sound').onclick = () => { Sound.unlock(); Voice.unlock(); setTimeout(() => { Sound.drawing(); setTimeout(() => { Sound.ball(); speakBall(42); }, 1350); }, 60); };
   $('#btn-mute').onclick = () => { settings.sound = !settings.sound; saveSettings(); applySettingsUI(); if (!settings.sound && 'speechSynthesis' in window) speechSynthesis.cancel(); toast(settings.sound ? 'Sound on' : 'Sound muted', 'info', 1200); };
+
+  $('#sound-gate').onclick = () => { Sound.unlock(); Voice.unlock(); setTimeout(() => { Sound.join(); Voice.say('Sound on. Good luck!'); updateSoundGate(); }, 120); };
 
   // How-to patterns
   $('#howto-patterns').innerHTML = Object.keys(PATTERNS).map((k) => `<div><div class="mini-pattern">${miniPattern(k)}</div>${PATTERN_FULL[k]}</div>`).join('');
@@ -822,7 +879,7 @@
       const n = st.drawn[st.drawn.length - 1];
       machines.forEach((m) => m.burst());
       callers.forEach((c) => c.draw(n));
-      Sound.rattle();
+      Sound.drawing();
       // The current-ball reveal, chime and voice land when the caller holds the ball up and calls it.
       setTimeout(() => { if (S && S.drawn[S.drawn.length - 1] === n) { setCurrentBall(n, true); Sound.ball(); speakBall(n); renderBoards(); } }, 1350);
     } else if (st.drawn.length !== shownBallCount) {
