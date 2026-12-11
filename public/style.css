@@ -375,8 +375,22 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
 
 /* ── Host dashboard ──────────────────────────────────────── */
 .host-top { gap: 12px; }
-.host-grid { display: grid; grid-template-columns: minmax(260px, 300px) minmax(0, 1fr) minmax(280px, 340px); gap: 16px; align-items: start; max-width: 1600px; margin: 0 auto; }
-.host-controls { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 12px; }
+.host-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 16px; align-items: start; max-width: 1600px; margin: 0 auto; }
+/* Game controls: floating drawer on the left edge — slides out on hover, tap or keyboard focus */
+#screen-host { padding-left: 58px; }
+.host-controls { position: fixed; z-index: 45; left: 0; top: 50%; width: 310px; max-width: calc(100vw - 52px); border-radius: 0 20px 20px 0; border-left: 0;
+  transform: translate(-100%, -50%); transition: transform .38s cubic-bezier(.2, .9, .3, 1.05), box-shadow .3s; }
+.host-controls:hover, .host-controls:focus-within, .host-controls.open, .host-controls.pinned { transform: translate(0, -50%); box-shadow: 0 0 0 1px rgba(245,197,66,.35), 0 24px 70px rgba(0,0,0,.7); }
+.drawer-body { display: flex; flex-direction: column; gap: 14px; padding: 16px; max-height: min(88vh, 900px); overflow-y: auto; overscroll-behavior: contain; }
+.drawer-tab { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); width: 42px; height: 210px; border: 1px solid rgba(245,197,66,.55); border-left: 0; border-radius: 0 16px 16px 0;
+  background: linear-gradient(180deg, var(--gold-2), var(--gold) 50%, var(--gold-3)); color: #2a1a00; font-weight: 800; letter-spacing: .14em; font-size: .78rem;
+  box-shadow: 6px 0 24px rgba(245,197,66,.35); display: grid; place-items: center; padding: 0; animation: tabGlow 2.8s ease-in-out infinite; }
+.drawer-tab span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+@keyframes tabGlow { 50% { box-shadow: 6px 0 34px rgba(245,197,66,.65); } }
+.pin-btn { border: 1px solid var(--glass-border); background: rgba(255,255,255,.06); color: var(--muted); border-radius: 999px; padding: .25em .7em; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: none; }
+.host-controls.pinned .pin-btn { background: rgba(245,197,66,.18); color: var(--gold-2); border-color: rgba(245,197,66,.6); }
+.quick-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; width: 100%; }
+.quick-actions .quick { font-size: 1.05rem; padding: .9em 1.4em; }
 .ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ctrl-grid .ctrl { font-size: .78rem; padding: .85em .5em; letter-spacing: .03em; }
 .ctrl-grid #hc-start, .ctrl-grid #hc-draw, .ctrl-grid #hc-auto, .ctrl-grid #hc-interval { grid-column: 1 / -1; }
@@ -385,7 +399,6 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
 #hc-auto b { color: var(--muted); } #hc-auto.on b { color: var(--gold-2); }
 .host-center { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .host-machine { flex-direction: row; justify-content: center; flex-wrap: wrap; }
-.host-machine .machine-wrap { max-width: 230px; }
 .host-machine .current-ball-wrap { width: auto; flex-direction: column; }
 .host-machine .current-meta { align-items: center; text-align: center; }
 .host-machine .recent-strip { width: 100%; }
@@ -500,12 +513,19 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
 .caller-bubble::after { content: ''; position: absolute; right: -7px; bottom: 9px; border: 7px solid transparent; border-left-color: #eef1ff; border-right: 0; }
 .caller-bubble.show { opacity: 1; transform: none; }
 .caller-bubble b { color: var(--bc, var(--ball-b)); margin-right: .15em; }
-.host-machine .draw-stage { max-width: 320px; }
-.host-machine .draw-stage .machine-wrap { max-width: 220px; }
+.host-machine { padding: 22px 18px; gap: 26px; align-items: center; }
+.host-machine .draw-stage { max-width: 640px; width: min(640px, 100%); }
+.host-machine .draw-stage .machine-wrap { max-width: 410px; width: 64%; }
+.host-machine .caller { width: 42%; margin-left: -6%; }
+.host-machine .caller-bubble { font-size: 1.35rem; }
+.host-machine .current-ball { width: 168px; height: 168px; }
+.host-machine .cb-letter { font-size: 1.6rem; }
+.host-machine .cb-num { font-size: 3.4rem; }
+.host-machine .recent-strip .ball { width: 40px; height: 40px; font-size: .9rem; }
 
 /* ── Responsive ──────────────────────────────────────────── */
 @media (max-width: 1250px) {
-  .host-grid { grid-template-columns: minmax(250px, 290px) minmax(0, 1fr); }
+  .host-grid { grid-template-columns: minmax(0, 1fr); }
   .host-grid > .side-col { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 }
 @media (max-width: 1100px) {
@@ -537,7 +557,11 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
   .cell { border-radius: 10px; }
   .bingo-btn { position: sticky; bottom: calc(10px + var(--safe-bottom)); z-index: 20; width: min(92vw, 420px); padding: .3em 0 .36em; }
   .host-grid { grid-template-columns: 1fr; }
-  .host-controls { position: static; }
+  #screen-host { padding-left: 50px; }
+  .drawer-tab { height: 170px; width: 38px; }
+  .host-machine .current-ball { width: 124px; height: 124px; }
+  .host-machine .cb-num { font-size: 2.5rem; }
+  .host-machine .caller-bubble { font-size: .95rem; }
   .host-top .room-code-big b { font-size: 1.35rem; }
   .host-top .status-pill { margin-left: 0; }
   .lobby-grid { grid-template-columns: 1fr; }
@@ -557,3 +581,4 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
 /* Reduced motion */
 body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 @media (prefers-reduced-motion: reduce) { .hball, .bingo-btn, .bingo-btn::after { animation: none; } }
+.host-center .called-board { max-width: 860px; margin: 0 auto; }

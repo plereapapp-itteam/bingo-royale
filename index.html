@@ -262,8 +262,10 @@
 
     <div class="host-grid">
       <!-- Controls -->
-      <aside class="glass panel host-controls">
-        <h3 class="panel-title">Game controls</h3>
+      <aside class="glass host-controls" id="host-drawer" aria-label="Game controls">
+        <button class="drawer-tab" id="drawer-tab" type="button" aria-label="Show game controls"><span>🎮 GAME CONTROLS</span></button>
+        <div class="drawer-body">
+        <h3 class="panel-title">Game controls <button class="pin-btn" id="drawer-pin" type="button" title="Keep the controls open">📌 Pin</button></h3>
         <div class="ctrl-grid">
           <button class="btn btn-gold ctrl" data-cmd="start" id="hc-start">▶ START GAME</button>
           <button class="btn btn-blue ctrl" data-cmd="draw" id="hc-draw">🎱 DRAW BALL</button>
@@ -292,6 +294,7 @@
           <input id="host-max" type="range" min="3" max="10" />
         </label>
         <label class="switch-row"><span>Allow late joining</span><input id="host-late" type="checkbox" class="switch" /></label>
+        </div>
       </aside>
 
       <!-- Machine + board -->
@@ -309,6 +312,10 @@
             <div class="current-meta">
               <div class="eyebrow">Round <span class="js-round">1</span> · <span class="js-pattern-name"></span></div>
               <div class="remaining"><b class="js-remaining">75</b> balls left · <b class="js-drawn-count">0</b> drawn</div>
+              <div class="quick-actions">
+                <button class="btn btn-gold quick" data-cmd="start" id="hq-start">▶ START GAME</button>
+                <button class="btn btn-blue quick" data-cmd="draw" id="hq-draw">🎱 DRAW BALL</button>
+              </div>
               <div class="countdown js-countdown hidden"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="cd-track"/><circle cx="18" cy="18" r="15.5" class="cd-bar"/></svg><span class="cd-text">10</span></div>
             </div>
           </div>

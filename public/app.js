@@ -1066,6 +1066,12 @@
       }
       send({ type: cmd });
     }));
+    // Floating controls drawer: hover on desktop, tap the gold tab on touch screens, pin to keep open.
+    const drawer = $('#host-drawer');
+    if (store.get('bingo.drawerPinned', false)) drawer.classList.add('pinned');
+    $('#drawer-tab').onclick = () => drawer.classList.toggle('open');
+    $('#drawer-pin').onclick = (e) => { e.stopPropagation(); const on = drawer.classList.toggle('pinned'); store.set('bingo.drawerPinned', on); if (!on) { drawer.classList.remove('open'); document.activeElement?.blur(); } };
+    document.addEventListener('pointerdown', (e) => { if (drawer.classList.contains('open') && !drawer.contains(e.target) && !e.target.closest('#modal')) drawer.classList.remove('open'); });
     $('#hc-auto').onclick = () => send({ type: 'settings', settings: { mode: S?.settings.mode === 'auto' ? 'manual' : 'auto' } });
     bindSegmented($('#hc-interval'), (v) => send({ type: 'settings', settings: { interval: Number(v) } }));
     buildPatternPicker($('#host-patterns'), 'anyline', (p) => send({ type: 'settings', settings: { pattern: p } }));
@@ -1102,6 +1108,10 @@
     const enough = st.players.length >= st.minPlayers;
     $('#hc-start').disabled = !(st.phase === 'lobby' && enough);
     $('#hc-draw').disabled = !(playing && !st.paused && st.remaining > 0);
+    $('#hq-draw').disabled = $('#hc-draw').disabled;
+    $('#hq-start').disabled = $('#hc-start').disabled;
+    $('#hq-start').classList.toggle('hidden', st.phase !== 'lobby');
+    $('#hq-draw').classList.toggle('hidden', st.phase === 'lobby' || st.phase === 'ended');
     $('#hc-pause').disabled = !(playing && !st.paused);
     $('#hc-resume').disabled = !(playing && st.paused);
     $('#hc-endround').disabled = !playing;
