@@ -124,9 +124,12 @@
         const w = Math.random() * 1.1;
         this.tone(1800 + Math.random() * 2200, 0.035, { type: 'triangle', vol: 0.07 + Math.random() * 0.1, when: w });
       }
-      this.tone(190, 0.18, { type: 'sine', vol: 0.55, glide: 70, when: 0.75 });
-      this.noise(0.06, 0.25, 0.75, 1800);
-      this.tone(1320, 0.12, { type: 'sine', vol: 0.18, glide: 1760, when: 0.8 });
+      this.tone(190, 0.18, { type: 'sine', vol: 0.55, glide: 70, when: 0.5 });
+      this.noise(0.06, 0.25, 0.5, 1800);
+      this.noise(0.6, 0.08, 0.55, 420);
+      for (let i = 0; i < 6; i++) this.tone(900 + i * 60, 0.03, { type: 'triangle', vol: 0.06, when: 0.6 + i * 0.09 });
+      this.tone(2400, 0.06, { type: 'triangle', vol: 0.22, when: 1.12 });
+      this.tone(1700, 0.08, { type: 'triangle', vol: 0.16, when: 1.17 });
     },
     rattle() { if (!this.ok()) return; for (let i = 0; i < 9; i++) this.tone(300 + Math.random() * 500, 0.05, { type: 'triangle', vol: 0.12, when: i * 0.07 }); this.noise(0.7, 0.12, 0, 2500); },
     ball() { if (!this.ok()) return; [784, 988, 1175].forEach((f, i) => this.tone(f, 0.9, { type: 'triangle', vol: 0.32, when: i * 0.06 })); this.tone(1568, 1.2, { vol: 0.12, when: 0.18 }); },
@@ -382,114 +385,99 @@
   const machines = $$('.ball-machine').map((c) => new BallMachine(c));
 
   // ═════════════════════════════════════════════════════════
-  //  ANIMATED CALLER — dealer who reaches in, draws and calls each ball
+  //  3D STAGE — real machine, ball rolling out of the pipe, and the doctor caller (sprite frames)
   // ═════════════════════════════════════════════════════════
   const BALL_HEX = { B: '#2f7bff', I: '#ff3b5c', N: '#a26bff', G: '#1fc773', O: '#ff9f1c' };
-  function callerSVG(k) {
-    const skin = `url(#cs${k})`, vest = `url(#cv${k})`, gold = `url(#cg${k})`;
-    return `<svg class="caller-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <radialGradient id="cs${k}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#f6cfa6"/><stop offset="1" stop-color="#c78a5c"/></radialGradient>
-    <linearGradient id="cv${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22306e"/><stop offset="1" stop-color="#0b1236"/></linearGradient>
-    <linearGradient id="cg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9860f"/></linearGradient>
-    <radialGradient id="cb${k}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".3" class="c-ball-col" stop-color="#2f7bff"/><stop offset="1" class="c-ball-dark" stop-color="#173f8c"/></radialGradient>
-  </defs>
-  <ellipse cx="100" cy="291" rx="46" ry="6" fill="rgba(0,0,0,.4)"/>
-  <g class="c-all">
-    <path d="M80 212 h18 v68 h-18z" fill="#0b1030"/><path d="M102 212 h18 v68 h-18z" fill="#0b1030"/>
-    <ellipse cx="87" cy="283" rx="15" ry="6" fill="#06060f"/><ellipse cx="113" cy="283" rx="15" ry="6" fill="#06060f"/>
-    <g class="c-torso">
-      <g class="c-arm-r">
-        <path d="M138 136 L142 204" stroke="#eef1ff" stroke-width="17" stroke-linecap="round"/>
-        <rect x="134" y="199" width="16" height="7" rx="2" fill="${gold}"/>
-        <circle cx="142" cy="215" r="9.5" fill="${skin}"/>
-      </g>
-      <rect x="91" y="110" width="18" height="18" rx="6" fill="${skin}"/>
-      <path d="M64 132 Q100 119 136 132 L128 222 Q100 229 72 222 Z" fill="#eef1ff"/>
-      <path d="M64 132 Q78 126 92 128 L100 176 L100 225 Q86 226 72 222 Z" fill="${vest}"/>
-      <path d="M136 132 Q122 126 108 128 L100 176 L100 225 Q114 226 128 222 Z" fill="${vest}"/>
-      <path d="M92 128 L100 176 L108 128" fill="none" stroke="${gold}" stroke-width="2"/>
-      <circle cx="100" cy="187" r="2.8" fill="${gold}"/><circle cx="100" cy="200" r="2.8" fill="${gold}"/><circle cx="100" cy="213" r="2.8" fill="${gold}"/>
-      <path d="M114 151 l11 -4 l2.5 6 l-11 3z" fill="#ff3b5c"/>
-      <rect x="70" y="149" width="21" height="9" rx="2" fill="${gold}"/><rect x="73" y="152" width="15" height="1.6" fill="#6b4a00"/>
-      <path d="M92 123 L100 131 L89 137 Z" fill="#fff"/><path d="M108 123 L100 131 L111 137 Z" fill="#fff"/>
-      <path d="M100 130 L86 122 L86 138 Z M100 130 L114 122 L114 138 Z" fill="#e0213f"/><circle cx="100" cy="130" r="3.4" fill="#9e1028"/>
-      <g class="c-head">
-        <circle cx="68" cy="91" r="7" fill="${skin}"/><circle cx="132" cy="91" r="7" fill="${skin}"/>
-        <circle cx="100" cy="88" r="32" fill="${skin}"/>
-        <path d="M69 86 Q69 62 100 60 Q131 62 131 86 Q124 70 100 70 Q76 70 69 86Z" fill="#2a1a12"/>
-        <path d="M82 79 q6 -4 12 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M106 79 q6 -4 12 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <g class="c-eyes"><ellipse cx="88" cy="89" rx="3.8" ry="4.6" fill="#1a1230"/><ellipse cx="112" cy="89" rx="3.8" ry="4.6" fill="#1a1230"/><circle cx="89.3" cy="87.5" r="1.3" fill="#fff"/><circle cx="113.3" cy="87.5" r="1.3" fill="#fff"/></g>
-        <circle cx="80" cy="100" r="5" fill="rgba(255,100,100,.3)"/><circle cx="120" cy="100" r="5" fill="rgba(255,100,100,.3)"/>
-        <path d="M100 89 q5 8 -1 11" stroke="#a8693d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <path class="c-mouth-closed" d="M92 110 q8 6 16 0" stroke="#7a2a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-        <ellipse class="c-mouth-open" cx="100" cy="111.5" rx="6.5" ry="5" fill="#5a1620"/>
-        <path d="M100 104 q-8 -6 -16 0 q-6 3 -11 -2 q4 10 15 6 q8 -2 12 -4 q4 2 12 4 q11 4 15 -6 q-5 5 -11 2 q-8 -6 -16 0z" fill="#2a1a12"/>
-        <g transform="rotate(-7 100 58)">
-          <ellipse cx="100" cy="60" rx="37" ry="7" fill="#0b0b18"/>
-          <path d="M77 60 L81 24 Q100 18 119 24 L123 60 Z" fill="#161632"/>
-          <path d="M79.3 47 L120.7 47 L121.8 57 L78.2 57Z" fill="${gold}"/>
-          <path d="M85 28 Q88 26 92 26 L90 44 L83 44Z" fill="rgba(255,255,255,.12)"/>
-        </g>
-      </g>
-      <g class="c-arm-l">
-        <path d="M62 136 L58 204" stroke="#eef1ff" stroke-width="17" stroke-linecap="round"/>
-        <rect x="50" y="199" width="16" height="7" rx="2" fill="${gold}"/>
-        <g class="c-ball">
-          <circle cx="57" cy="234" r="15" fill="url(#cb${k})"/>
-          <circle cx="57" cy="234" r="9" fill="#fff"/>
-          <text class="c-ball-num" x="57" y="237.5" text-anchor="middle" font-family="Outfit, system-ui, sans-serif" font-weight="800" font-size="10" fill="#12152b">7</text>
-        </g>
-        <circle cx="58" cy="215" r="9.5" fill="${skin}"/>
-      </g>
-    </g>
-  </g>
-</svg><div class="caller-bubble"><b></b><span></span></div>`;
-  }
+  // Stage geometry in "machine widths": machine is 1×1 at top-left, stage is 1.6 × 1.24,
+  // doctor sprite cell (444 px) is 0.95 wide with its top-left at (0.746, 0.3157).
+  const U = { W: 1.6, H: 1.24, DL: 0.746, DT: 0.3157, DS: 0.95 };
+  const FRAME_URL = {};
+  ['draw', 'win'].forEach((sh) => { for (let i = 1; i <= 8; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
+  // Where the ball sits in the doctor's hand in each frame: [x, y, diameter] in sprite-cell pixels.
+  const HELD = { draw4: [80, 170, 46], draw5: [163, 141, 46], draw6: [186, 142, 46], draw7: [150, 98, 46], draw8: [142, 101, 54] };
+  // Path through the glass pipe into the tray (machine image pixels, 1254 px wide).
+  const PIPE = [[840, 520], [930, 524], [990, 545], [1025, 600], [1032, 680], [1032, 790], [1040, 850], [1150, 852]]
+    .map(([x, y]) => [(x / 1254 / U.W) * 100, (y / 1254 / U.H) * 100]);
+  const PIPE_T = [0, 0.15, 0.27, 0.38, 0.5, 0.66, 0.8, 1];
+  const ballHTML = (n, cls = '') => { const L = letterFor(n); return `<span class="rball ${L} ${cls}"><span><i>${L}</i><b>${n}</b></span></span>`; };
+
   class Caller {
-    constructor(el, k) {
-      this.el = el; this.timers = []; this.busy = false;
-      el.innerHTML = callerSVG(k);
-      el.dataset.state = 'idle';
-      this.bubble = el.querySelector('.caller-bubble');
+    constructor(stage) {
+      this.stage = stage; this.el = $('.caller', stage); this.timers = []; this.busy = false; this.heldOn = false;
+      this.img = document.createElement('img'); this.img.alt = ''; this.img.draggable = false; this.el.appendChild(this.img);
+      this.bubble = document.createElement('div'); this.bubble.className = 'caller-bubble'; this.bubble.innerHTML = '<b></b><span></span>';
+      this.travel = document.createElement('span'); this.travel.className = 'rball travel-ball';
+      this.held = document.createElement('span'); this.held.className = 'rball held-ball';
+      stage.append(this.bubble, this.travel, this.held);
+      this.travel.style.width = `${(58 / 1254 / U.W) * 100}%`;
+      this.frame('draw1');
     }
-    clear() { this.timers.forEach(clearTimeout); this.timers = []; this.el.classList.remove('talk'); this.bubble.classList.remove('show'); }
+    frame(name) {
+      this.img.src = FRAME_URL[name];
+      const h = HELD[name];
+      if (h && this.heldOn) {
+        Object.assign(this.held.style, { display: 'block', left: `${((U.DL + (h[0] / 444) * U.DS) / U.W) * 100}%`, top: `${((U.DT + (h[1] / 444) * U.DS) / U.H) * 100}%`, width: `${((h[2] / 444) * U.DS / U.W) * 100}%` });
+      } else this.held.style.display = 'none';
+    }
+    setBall(el, n, role) { const L = letterFor(n); el.className = `rball ${L} ${role}`; el.innerHTML = `<span><i>${L}</i><b>${n}</b></span>`; }
+    clear() {
+      this.timers.forEach(clearTimeout); this.timers = [];
+      this.bubble.classList.remove('show'); this.stage.classList.remove('drawing'); this.el.classList.remove('shake');
+      if (this.anim) { this.anim.cancel(); this.anim = null; }
+      this.travel.style.display = 'none'; this.heldOn = false; this.held.style.display = 'none';
+    }
     at(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
-    state(s) { this.el.dataset.state = s; }
     say(letter, text, color, ms) {
       $('b', this.bubble).textContent = letter || '';
       $('span', this.bubble).textContent = text;
       this.bubble.style.setProperty('--bc', color || 'var(--ball-b)');
-      this.bubble.classList.add('show'); this.el.classList.add('talk');
-      this.at(ms, () => { this.bubble.classList.remove('show'); this.el.classList.remove('talk'); });
+      this.bubble.classList.add('show');
+      this.at(ms, () => this.bubble.classList.remove('show'));
     }
-    // Reach into the globe (0 ms) → pull the ball out and raise it (750 ms) → call it (1350 ms) → rest.
+    // 0 ms machine roars → 500 ms ball pops out and rolls down the pipe into the tray → 900 ms doctor reaches
+    // → 1150 ms grabs it → lifts it up → 1750 ms holds it high and calls it → 3400 ms back to idle.
     draw(n) {
       this.clear(); this.busy = true;
       const L = letterFor(n), col = BALL_HEX[L];
-      $('.c-ball-col', this.el).setAttribute('stop-color', col);
-      $('.c-ball-dark', this.el).setAttribute('stop-color', shade(col, -0.45));
-      $('.c-ball-num', this.el).textContent = n;
-      this.el.classList.remove('has-ball');
-      this.state('reach');
-      this.at(750, () => { this.el.classList.add('has-ball'); this.state('present'); });
-      this.at(1350, () => this.say(L, ` ${n}!`, col, 1700));
-      this.at(3300, () => this.state('idle'));
-      this.at(3700, () => { this.el.classList.remove('has-ball'); this.busy = false; });
+      this.setBall(this.travel, n, 'travel-ball'); this.setBall(this.held, n, 'held-ball');
+      this.travel.style.width = `${(58 / 1254 / U.W) * 100}%`;
+      this.stage.classList.add('drawing');
+      this.frame('draw2');
+      this.at(500, () => {
+        this.travel.style.display = 'block';
+        if (this.travel.animate) {
+          this.anim = this.travel.animate(PIPE.map(([x, y], i) => ({ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) rotate(${i * 80}deg)`, offset: PIPE_T[i] })),
+            { duration: 650, easing: 'linear', fill: 'forwards' });
+        } else Object.assign(this.travel.style, { left: `${PIPE.at(-1)[0]}%`, top: `${PIPE.at(-1)[1]}%` });
+      });
+      this.at(1200, () => this.stage.classList.remove('drawing'));
+      this.at(900, () => this.frame('draw3'));
+      this.at(1150, () => { this.travel.style.display = 'none'; this.heldOn = true; this.frame('draw4'); });
+      this.at(1330, () => this.frame('draw5'));
+      this.at(1480, () => this.frame('draw6'));
+      this.at(1620, () => this.frame('draw7'));
+      this.at(1750, () => { this.frame('draw8'); this.say(L, ` ${n}!`, col, 1600); });
+      this.at(3400, () => { this.heldOn = false; this.frame('draw1'); this.busy = false; });
     }
-    gesture(kind, ms, line) {
-      if (this.busy && kind !== 'cheer') return;
-      this.clear(); this.el.classList.remove('has-ball');
-      this.state(kind);
-      if (line) this.say('', line, null, Math.min(ms, 2200));
-      this.at(ms, () => { this.state('idle'); this.busy = false; });
+    play(frames, step) { frames.forEach((f, i) => this.at(i * step, () => this.frame(f))); return frames.length * step; }
+    cheer(name) {
+      this.clear(); this.busy = true;
+      const t = this.play(['win3', 'win4', 'win5', 'win6', 'win5', 'win6', 'win4', 'win5', 'win6', 'win7', 'win7', 'win8', 'win8', 'win8'], 220);
+      this.say('', name ? `BINGO, ${name}!` : 'BINGO!', null, 2600);
+      this.at(t + 400, () => { this.frame('draw1'); this.busy = false; });
     }
-    cheer(name) { this.busy = true; this.gesture('cheer', 2600, name ? `BINGO, ${name}!` : 'BINGO!'); this.busy = true; }
-    wave(line) { this.gesture('wave', 2000, line); }
-    shake() { this.gesture('shake', 900, 'Not yet!'); }
+    wave(line) {
+      if (this.busy) return;
+      this.clear(); this.frame('win2'); if (line) this.say('', line, null, 1800);
+      this.at(1900, () => this.frame('draw1'));
+    }
+    shake() {
+      if (this.busy) return;
+      this.clear(); this.frame('draw2'); this.el.classList.add('shake'); this.say('', 'Not yet!', null, 1100);
+      this.at(1100, () => { this.el.classList.remove('shake'); this.frame('draw1'); });
+    }
   }
-  const callers = $$('.caller').map((el, i) => new Caller(el, i));
+  const callers = $$('.draw-stage').map((st) => new Caller(st));
   // Occasional friendly wave while waiting in the lobby.
   setInterval(() => {
     if (document.hidden || !S || S.phase !== 'lobby' || Math.random() > 0.35) return;
@@ -928,7 +916,7 @@
       callers.forEach((c) => c.draw(n));
       Sound.drawing();
       // The current-ball reveal, chime and voice land when the caller holds the ball up and calls it.
-      setTimeout(() => { if (S && S.drawn[S.drawn.length - 1] === n) { setCurrentBall(n, true); Sound.ball(); speakBall(n); renderBoards(); } }, 1350);
+      setTimeout(() => { if (S && S.drawn[S.drawn.length - 1] === n) { setCurrentBall(n, true); Sound.ball(); speakBall(n); renderBoards(); } }, 1750);
     } else if (st.drawn.length !== shownBallCount) {
       shownBallCount = st.drawn.length;
       setCurrentBall(st.drawn[st.drawn.length - 1], false);
@@ -999,9 +987,14 @@
       }
       $$('.num', board).forEach((el) => { const n = +el.dataset.n; el.classList.toggle('on', set.has(n)); el.classList.toggle('latest', n === latest); });
     });
-    const recent = drawn.slice(-9).reverse();
-    const html = recent.map((n) => `<span class="ball ${letterFor(n)}"><span>${n}</span></span>`).join('');
-    $$('.js-recent').forEach((el) => { if (el.dataset.sig !== recent.join(',')) { el.innerHTML = html; el.dataset.sig = recent.join(','); } });
+    const recent = drawn.slice(-7).reverse();
+    $$('.js-recent').forEach((el) => {
+      const sig = recent.join(',');
+      if (el.dataset.sig === sig) return;
+      const isNew = recent.length && (el.dataset.sig || '').split(',')[0] !== String(recent[0]);
+      $('.tube-balls', el).innerHTML = recent.map((n, i) => ballHTML(n, i === 0 && isNew && el.dataset.sig !== undefined ? 'new' : '')).join('');
+      el.dataset.sig = sig;
+    });
   }
 
   // Leaderboard with FLIP reorder animation

@@ -37,16 +37,13 @@ html, body { margin: 0; min-height: 100%; }
 body {
   font-family: var(--font);
   color: var(--text);
-  /* Casino floor: vignette → overhead lights → art-deco suit pattern → deep navy/black base */
+  /* Casino hall photo, dimmed so the game stays readable on top */
   background:
-    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.62) 100%),
-    radial-gradient(900px 520px at 50% -12%, rgba(255, 214, 120, 0.20), transparent 62%),
-    radial-gradient(1100px 700px at 8% -8%, rgba(47, 91, 255, 0.30), transparent 60%),
-    radial-gradient(900px 600px at 105% 15%, rgba(176, 30, 60, 0.16), transparent 60%),
-    radial-gradient(1000px 800px at 50% 120%, rgba(26, 59, 184, 0.40), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140"%3E%3Cg fill="none" stroke="%23f5c542" stroke-opacity=".11" stroke-width="1"%3E%3Cpath d="M70 0 L140 70 L70 140 L0 70 Z"/%3E%3Cpath d="M70 18 L122 70 L70 122 L18 70 Z"/%3E%3Cpath d="M0 0 L18 18 M140 0 L122 18 M0 140 L18 122 M140 140 L122 122"/%3E%3C/g%3E%3Cg fill="%23f5c542" fill-opacity=".09" font-family="Georgia,serif" font-size="22" text-anchor="middle"%3E%3Ctext x="70" y="78"%3E%26%239824%3B%3C/text%3E%3Ctext x="0" y="8"%3E%26%239830%3B%3C/text%3E%3Ctext x="140" y="8"%3E%26%239830%3B%3C/text%3E%3Ctext x="0" y="148"%3E%26%239830%3B%3C/text%3E%3Ctext x="140" y="148"%3E%26%239830%3B%3C/text%3E%3C/g%3E%3Ccircle cx="70" cy="70" r="1.5" fill="%23ffe08a" fill-opacity=".12"/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #03061a 0%, #070d30 55%, #050a22 100%);
-  background-size: auto, auto, auto, auto, auto, 140px 140px, auto;
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.7) 100%),
+    radial-gradient(900px 520px at 50% -12%, rgba(255, 214, 120, 0.18), transparent 62%),
+    linear-gradient(180deg, rgba(3, 6, 26, 0.80) 0%, rgba(4, 8, 32, 0.86) 55%, rgba(3, 5, 22, 0.93) 100%),
+    url("img/hall.webp") center top / cover no-repeat,
+    #050a22;
   background-attachment: fixed;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -223,7 +220,7 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
 .side-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
 /* ── Layout: player game ─────────────────────────────────── */
-.game-grid { display: grid; grid-template-columns: minmax(260px, 310px) minmax(0, 1fr) minmax(260px, 320px); gap: 16px; align-items: start; max-width: 1400px; margin: 0 auto; }
+.game-grid { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr) minmax(260px, 320px); gap: 16px; align-items: start; max-width: 1400px; margin: 0 auto; }
 .card-zone { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
 .pattern-banner { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 14px; }
 .pattern-banner b { color: var(--gold-2); font-size: 1.05rem; }
@@ -479,50 +476,8 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
 @keyframes toastOut { to { transform: translateY(-14px); opacity: 0; } }
 
 
-/* ── Animated caller (dealer who draws the balls) ────────── */
-.draw-stage { position: relative; width: 100%; max-width: 330px; display: flex; align-items: flex-end; justify-content: center; }
-.draw-stage .machine-wrap { width: 70%; flex: 0 0 auto; }
-.caller { --al: 8deg; --ar: -8deg; position: relative; width: 40%; margin-left: -8%; aspect-ratio: 200 / 300; z-index: 2; flex: 0 0 auto; }
-.caller-svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
-.caller .c-torso { transform-box: view-box; transform-origin: 100px 222px; animation: cBreathe 3.2s ease-in-out infinite; }
-.caller .c-head { transform-box: view-box; transform-origin: 100px 118px; transition: transform .5s cubic-bezier(.3,1.3,.5,1); }
-.caller .c-eyes { transform-box: fill-box; transform-origin: center; animation: cBlink 4.6s infinite; }
-.caller .c-arm-l { transform-box: view-box; transform-origin: 62px 136px; transform: rotate(var(--al)); transition: transform .55s cubic-bezier(.3,1.25,.5,1); }
-.caller .c-arm-r { transform-box: view-box; transform-origin: 138px 136px; transform: rotate(var(--ar)); transition: transform .55s cubic-bezier(.3,1.25,.5,1); }
-.caller .c-ball { transform-box: fill-box; transform-origin: center; transform: rotate(calc(var(--al) * -1)) scale(.3); opacity: 0; transition: transform .55s cubic-bezier(.3,1.25,.5,1), opacity .25s; }
-.caller.has-ball .c-ball { opacity: 1; transform: rotate(calc(var(--al) * -1)) scale(1.45); }
-.caller .c-mouth-open { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.caller.talk .c-mouth-closed { opacity: 0; }
-.caller.talk .c-mouth-open { animation: cTalk .18s ease-in-out infinite alternate; }
-.caller .c-all { transform-box: view-box; transform-origin: 100px 290px; }
-
-.caller[data-state="reach"]   { --al: 80deg; }
-.caller[data-state="reach"] .c-head { transform: rotate(-12deg) translateX(-2px); }
-.caller[data-state="present"] { --al: 166deg; }
-.caller[data-state="present"] .c-head { transform: rotate(-5deg); }
-.caller[data-state="cheer"]   { --al: 150deg; --ar: -150deg; }
-.caller[data-state="cheer"] .c-all { animation: cJump .45s ease-in-out 4 alternate; }
-.caller[data-state="wave"] .c-arm-r { animation: cWave .32s ease-in-out 6 alternate; }
-.caller[data-state="shake"] .c-head { animation: cShake .6s ease-in-out; }
-
-@keyframes cBreathe { 50% { transform: scaleY(1.018) translateY(-.5px); } }
-@keyframes cBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
-@keyframes cTalk { from { opacity: 1; transform: scaleY(.35); } to { opacity: 1; transform: scaleY(1.05); } }
-@keyframes cJump { from { transform: translateY(0) scale(1, 1); } to { transform: translateY(-14px) scale(.98, 1.02); } }
-@keyframes cWave { from { transform: rotate(-150deg); } to { transform: rotate(-118deg); } }
-@keyframes cShake { 20%, 60% { transform: rotate(-9deg); } 40%, 80% { transform: rotate(9deg); } }
-
-.caller-bubble { position: absolute; right: 74%; top: 30%; z-index: 3; white-space: nowrap; font-family: var(--font-display); font-size: clamp(.85rem, 2.2vw, 1.1rem); color: #12152b;
-  background: linear-gradient(180deg, #fff, #e6ebff); padding: .35em .65em; border-radius: 14px; box-shadow: 0 8px 22px rgba(0,0,0,.45), 0 0 0 2px rgba(245,197,66,.85);
-  opacity: 0; transform: translateY(8px) scale(.5); transform-origin: 100% 80%; transition: opacity .25s, transform .35s cubic-bezier(.2,1.6,.4,1); pointer-events: none; }
-.caller-bubble::after { content: ''; position: absolute; right: -7px; bottom: 9px; border: 7px solid transparent; border-left-color: #eef1ff; border-right: 0; }
-.caller-bubble.show { opacity: 1; transform: none; }
-.caller-bubble b { color: var(--bc, var(--ball-b)); margin-right: .15em; }
 .host-machine { padding: 22px 18px; gap: 26px; align-items: center; }
 .host-machine .draw-stage { max-width: 640px; width: min(640px, 100%); }
-.host-machine .draw-stage .machine-wrap { max-width: 410px; width: 64%; }
-.host-machine .caller { width: 42%; margin-left: -6%; }
-.host-machine .caller-bubble { font-size: 1.35rem; }
 .host-machine .current-ball { width: 168px; height: 168px; }
 .host-machine .cb-letter { font-size: 1.6rem; }
 .host-machine .cb-num { font-size: 3.4rem; }
@@ -547,15 +502,11 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
   .game-grid { grid-template-columns: 1fr; gap: 12px; }
   .game-grid > .side-col { grid-template-columns: 1fr; }
   .machine-panel { flex-direction: row; flex-wrap: wrap; justify-content: center; padding: 10px; gap: 10px; }
-  .machine-panel .draw-stage { width: 196px; max-width: none; flex: 0 0 auto; }
-  .machine-panel .draw-stage .machine-wrap { width: 122px; }
-  .machine-panel .caller { width: 46%; margin-left: -10%; }
-  .caller-bubble { font-size: .78rem; }
   .machine-panel .chute { display: none; }
   .machine-panel .current-ball-wrap { width: auto; gap: 10px; }
   .machine-panel .current-ball { width: 92px; height: 92px; }
   .machine-panel .cb-num { font-size: 1.8rem; }
-  .machine-panel .recent-strip { width: 100%; }
+  .machine-panel .draw-stage { max-width: 380px; }
   .recent-strip .ball { width: 28px; height: 28px; font-size: .68rem; }
   .card-zone { gap: 12px; }
   .bingo-card { --cell: min(16vw, 72px); gap: 5px; padding: 10px; }
@@ -566,7 +517,6 @@ input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bord
   .drawer-tab { height: 170px; width: 38px; }
   .host-machine .current-ball { width: 124px; height: 124px; }
   .host-machine .cb-num { font-size: 2.5rem; }
-  .host-machine .caller-bubble { font-size: .95rem; }
   .host-top .room-code-big b { font-size: 1.35rem; }
   .host-top .status-pill { margin-left: 0; }
   .lobby-grid { grid-template-columns: 1fr; }
@@ -620,3 +570,76 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after 
 body.reduce-motion .spotlight { display: none; }
 @media (max-width: 820px) { .spotlight { width: 80vw; } .marquee { padding: 24px 24px 20px; } .marquee .tagline { font-size: .86rem; } }
 @media (prefers-reduced-motion: reduce) { .spotlight, .bulbs i { animation: none; } }
+
+/* ═══ 3D stage: real ball machine on a podium + animated doctor caller ═══ */
+.draw-stage { position: relative; width: 100%; max-width: 360px; aspect-ratio: 1.6 / 1.24; container-type: inline-size; }
+.stage-podium { position: absolute; left: 4%; width: 44%; bottom: 0; height: 21.2%; border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #1d2d72 0%, #0d1540 55%, #070b26 100%);
+  box-shadow: inset 0 3px 0 rgba(255,224,138,.95), inset 0 -3px 0 rgba(185,134,15,.85), inset 0 0 0 2px rgba(245,197,66,.4), 0 18px 34px rgba(0,0,0,.6); }
+.stage-podium::before { content: ''; position: absolute; inset: 22% 10% 22%; border-radius: 4px;
+  background: repeating-linear-gradient(90deg, rgba(245,197,66,.0) 0 9%, rgba(245,197,66,.45) 9% 10%), linear-gradient(180deg, rgba(245,197,66,.12), transparent);
+  border-top: 1px solid rgba(245,197,66,.6); border-bottom: 1px solid rgba(245,197,66,.6); }
+.stage-machine { position: absolute; left: 0; top: 0; width: 62.5%; aspect-ratio: 1; z-index: 1; }
+.stage-machine img { width: 100%; height: 100%; display: block; user-select: none; filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)); transition: filter .3s; }
+.machine-air { position: absolute; left: 14.7%; top: 8.8%; width: 52.6%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: .22;
+  background: conic-gradient(from 0deg, transparent 0 4%, rgba(255,255,255,.32) 9%, transparent 15% 37%, rgba(200,220,255,.28) 42%, transparent 48% 70%, rgba(255,240,200,.3) 76%, transparent 82%);
+  -webkit-mask: radial-gradient(circle, #000 35%, rgba(0,0,0,.5) 62%, transparent 70%); mask: radial-gradient(circle, #000 35%, rgba(0,0,0,.5) 62%, transparent 70%);
+  animation: airSpin 7s linear infinite; }
+.draw-stage.drawing .machine-air { opacity: .85; animation-duration: .55s; }
+.draw-stage.drawing .stage-machine img { animation: machineShake .11s linear infinite; filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(245,197,66,.55)); }
+@keyframes airSpin { to { transform: rotate(360deg); } }
+@keyframes machineShake { 0% { transform: translate(0,0); } 25% { transform: translate(1px,-1px) rotate(.35deg); } 50% { transform: translate(-1px,1px); } 75% { transform: translate(1px,1px) rotate(-.35deg); } 100% { transform: translate(0,0); } }
+
+.caller { position: absolute; left: 46.6%; top: 25.5%; width: 59.4%; aspect-ratio: 1; z-index: 2; pointer-events: none; }
+.caller::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 1.5%; height: 4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); z-index: -1; }
+.caller img { width: 100%; height: 100%; display: block; transform-origin: 50% 97%; animation: docBreathe 3.4s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); user-select: none; }
+.caller.shake img { animation: docShake .55s ease-in-out; }
+@keyframes docBreathe { 50% { transform: scaleY(1.012); } }
+@keyframes docShake { 20%, 60% { transform: translateX(-3%) rotate(-2deg); } 40%, 80% { transform: translateX(3%) rotate(2deg); } }
+
+/* Real bingo balls (coloured renders with the number printed on the white disc) */
+.rball { position: absolute; aspect-ratio: 1; background: center / contain no-repeat url("img/ball-W.webp"); container-type: inline-size; pointer-events: none; }
+.rball.B { background-image: url("img/ball-B.webp"); } .rball.I { background-image: url("img/ball-I.webp"); } .rball.N { background-image: url("img/ball-N.webp"); }
+.rball.G { background-image: url("img/ball-G.webp"); } .rball.O { background-image: url("img/ball-O.webp"); }
+.rball > span { position: absolute; left: 49%; top: 51.4%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; line-height: .86; color: #12152b; font-weight: 800; }
+.rball i { font-style: normal; font-family: var(--font-display); font-size: 13cqw; opacity: .8; }
+.rball b { font-family: var(--font-display); font-weight: 400; font-size: 27cqw; letter-spacing: -.02em; }
+.travel-ball, .held-ball { transform: translate(-50%, -50%); z-index: 3; display: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
+.held-ball { z-index: 4; }
+
+.caller-bubble { position: absolute; right: 31%; top: 13%; z-index: 5; white-space: nowrap; font-family: var(--font-display); font-size: clamp(.8rem, 5.2cqw, 1.6rem); color: #12152b;
+  background: linear-gradient(180deg, #fff, #e6ebff); padding: .3em .6em; border-radius: 14px; box-shadow: 0 8px 22px rgba(0,0,0,.45), 0 0 0 2px rgba(245,197,66,.85);
+  opacity: 0; transform: translateY(8px) scale(.5); transform-origin: 100% 80%; transition: opacity .25s, transform .35s cubic-bezier(.2,1.6,.4,1); pointer-events: none; }
+.caller-bubble::after { content: ''; position: absolute; right: -7px; bottom: 9px; border: 7px solid transparent; border-left-color: #eef1ff; border-right: 0; }
+.caller-bubble.show { opacity: 1; transform: none; }
+.caller-bubble b { color: var(--bc, var(--ball-b)); margin-right: .15em; }
+
+/* Glass tube that holds the last called balls */
+.tube-rail { position: relative; width: 100%; max-width: 660px; aspect-ratio: 1448 / 483; margin: 0 auto; }
+.tube-img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; user-select: none; filter: drop-shadow(0 10px 16px rgba(0,0,0,.5)); }
+.tube-balls { position: absolute; z-index: 1; left: 11.4%; right: 11.4%; top: 29.4%; height: 29.6%; display: flex; align-items: center; gap: 1%; overflow: hidden; }
+.tube-balls .rball { position: relative; height: 100%; flex: 0 0 auto; }
+.tube-balls .rball.new { animation: rollIn .8s cubic-bezier(.2,.9,.3,1.15); }
+@keyframes rollIn { from { transform: translateX(-140%) rotate(-400deg); opacity: 0; } 30% { opacity: 1; } }
+
+/* Current ball uses the same render */
+.current-ball { background: center / contain no-repeat url("img/ball-W.webp") !important; box-shadow: none !important; filter: drop-shadow(0 10px 18px rgba(0,0,0,.5)) drop-shadow(0 0 24px color-mix(in srgb, var(--c) 60%, transparent)); }
+.current-ball::before { display: none; }
+.current-ball.B { background-image: url("img/ball-B.webp") !important; } .current-ball.I { background-image: url("img/ball-I.webp") !important; }
+.current-ball.N { background-image: url("img/ball-N.webp") !important; } .current-ball.G { background-image: url("img/ball-G.webp") !important; }
+.current-ball.O { background-image: url("img/ball-O.webp") !important; }
+.current-ball.empty { opacity: .55; filter: grayscale(.3) drop-shadow(0 10px 18px rgba(0,0,0,.5)); }
+.current-ball > span { transform: translate(-1%, 2%); }
+.cb-letter { color: #12152b; opacity: .75; }
+
+/* Main menu showcase: the machine and the doctor flanking the menu on wide screens */
+.menu-prop { position: absolute; bottom: 0; height: min(72vh, 720px); pointer-events: none; user-select: none; z-index: 0; filter: drop-shadow(0 24px 40px rgba(0,0,0,.6)); display: none; }
+.menu-machine { left: max(1vw, calc(50% - 760px)); height: min(60vh, 600px); bottom: 4vh; animation: menuFloat 6s ease-in-out infinite; }
+.menu-doctor { right: max(1vw, calc(50% - 720px)); animation: menuFloat 5s ease-in-out infinite reverse; }
+@keyframes menuFloat { 50% { transform: translateY(-10px); } }
+#screen-menu .menu-wrap { position: relative; z-index: 1; }
+@media (min-width: 1150px) { .menu-prop { display: block; } }
+@media (max-width: 820px) {
+  .machine-panel { flex-direction: column; }
+  .machine-panel .tube-rail { max-width: 380px; }
+}

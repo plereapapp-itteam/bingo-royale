@@ -29,6 +29,8 @@
 
   <!-- ═════════════ MAIN MENU ═════════════ -->
   <section id="screen-menu" class="screen active" aria-label="Main menu">
+    <img class="menu-prop menu-machine" src="img/machine.webp" alt="" aria-hidden="true" draggable="false" />
+    <img class="menu-prop menu-doctor" src="img/doctor-hero.webp" alt="" aria-hidden="true" draggable="false" />
     <div class="menu-wrap">
       <div class="hero">
         <div class="hero-balls" aria-hidden="true">
@@ -210,13 +212,11 @@
 
     <div class="game-grid">
       <aside class="glass panel machine-panel">
-        <div class="draw-stage">
-          <div class="machine-wrap">
-          <canvas class="ball-machine" width="360" height="360" aria-label="Bingo ball machine"></canvas>
-          <div class="chute"></div>
-        </div>
-          <div class="caller" aria-hidden="true"></div>
-        </div>
+        <div class="draw-stage" aria-label="Bingo ball machine and caller">
+            <div class="stage-podium"></div>
+            <div class="stage-machine"><img src="img/machine.webp" alt="" draggable="false" /><i class="machine-air"></i></div>
+            <div class="caller" aria-hidden="true"></div>
+          </div>
         <div class="current-ball-wrap">
           <div class="current-ball js-current-ball empty"><span class="cb-letter"></span><span class="cb-num">–</span></div>
           <div class="current-meta">
@@ -225,7 +225,7 @@
             <div class="countdown js-countdown hidden"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="cd-track"/><circle cx="18" cy="18" r="15.5" class="cd-bar"/></svg><span class="cd-text">10</span></div>
           </div>
         </div>
-        <div class="recent-strip js-recent"></div>
+        <div class="tube-rail js-recent" aria-label="Last called balls"><div class="tube-balls"></div><img class="tube-img" src="img/tube.webp" alt="" draggable="false" /></div>
       </aside>
 
       <main class="card-zone">
@@ -306,11 +306,9 @@
       <!-- Machine + board -->
       <main class="host-center">
         <div class="glass panel host-machine">
-          <div class="draw-stage">
-            <div class="machine-wrap">
-            <canvas class="ball-machine" width="360" height="360" aria-label="Bingo ball machine"></canvas>
-            <div class="chute"></div>
-          </div>
+          <div class="draw-stage" aria-label="Bingo ball machine and caller">
+            <div class="stage-podium"></div>
+            <div class="stage-machine"><img src="img/machine.webp" alt="" draggable="false" /><i class="machine-air"></i></div>
             <div class="caller" aria-hidden="true"></div>
           </div>
           <div class="current-ball-wrap">
@@ -325,7 +323,7 @@
               <div class="countdown js-countdown hidden"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="cd-track"/><circle cx="18" cy="18" r="15.5" class="cd-bar"/></svg><span class="cd-text">10</span></div>
             </div>
           </div>
-          <div class="recent-strip js-recent"></div>
+          <div class="tube-rail js-recent" aria-label="Last called balls"><div class="tube-balls"></div><img class="tube-img" src="img/tube.webp" alt="" draggable="false" /></div>
         </div>
         <div class="glass panel">
           <h3 class="panel-title">Called numbers</h3>
