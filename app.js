@@ -197,33 +197,80 @@
   const Particles = (() => {
     const c = $('#bg-particles');
     const g = c.getContext('2d');
-    let w, h, dpr, parts = [];
+    let w, h, dpr, parts = [], props = [];
+    const CHIP = ['#c8102e', '#1f4fd1', '#0f8a4a', '#1b1b1b', '#7b2cbf'];
+    const SUITS = [['♠', '#10131f'], ['♥', '#c8102e'], ['♦', '#c8102e'], ['♣', '#10131f']];
     function resize() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr;
-      const n = Math.round(Math.min(70, (innerWidth * innerHeight) / 22000));
+      const n = Math.round(Math.min(60, (innerWidth * innerHeight) / 26000));
       parts = Array.from({ length: n }, () => spawn(true));
+      const m = innerWidth < 820 ? 6 : 12;
+      props = Array.from({ length: m }, () => spawnProp(true));
     }
     function spawn(any) {
-      const gold = Math.random() < 0.45;
+      const gold = Math.random() < 0.55;
       return { x: Math.random() * w, y: any ? Math.random() * h : h + 20, r: (Math.random() * 2.2 + 0.6) * dpr, vy: -(Math.random() * 0.35 + 0.08) * dpr, vx: (Math.random() - 0.5) * 0.15 * dpr,
         a: Math.random() * 0.6 + 0.2, tw: Math.random() * Math.PI * 2, col: gold ? '245,197,66' : '111,141,255' };
     }
+    function spawnProp(any) {
+      const kind = ['chip', 'chip', 'card', 'card', 'die'][Math.floor(Math.random() * 5)];
+      const size = (kind === 'chip' ? 16 + Math.random() * 14 : kind === 'card' ? 22 + Math.random() * 12 : 13 + Math.random() * 6) * dpr;
+      return { kind, size, x: Math.random() * w, y: any ? Math.random() * h : -60 * dpr, vy: (0.12 + Math.random() * 0.22) * dpr, vx: (Math.random() - 0.5) * 0.18 * dpr,
+        rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.006, flip: Math.random() * 6.28, a: 0.13 + Math.random() * 0.13,
+        col: CHIP[Math.floor(Math.random() * CHIP.length)], suit: SUITS[Math.floor(Math.random() * 4)], pips: 1 + Math.floor(Math.random() * 6) };
+    }
+    function rr(x, y, ww, hh, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); }
+    function drawProp(p) {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.globalAlpha = p.a; g.shadowBlur = 0;
+      const s = p.size, sx = Math.max(0.25, Math.abs(Math.cos(p.flip)));
+      if (p.kind === 'chip') {
+        g.scale(1, 0.55 + 0.45 * sx);
+        g.fillStyle = p.col; g.beginPath(); g.arc(0, 0, s, 0, 6.283); g.fill();
+        g.fillStyle = '#f4f0e6';
+        for (let k = 0; k < 8; k++) { g.save(); g.rotate((k / 8) * 6.283); g.fillRect(-s * 0.12, -s, s * 0.24, s * 0.26); g.restore(); }
+        g.strokeStyle = 'rgba(244,240,230,.9)'; g.lineWidth = s * 0.07; g.setLineDash([s * 0.18, s * 0.14]);
+        g.beginPath(); g.arc(0, 0, s * 0.62, 0, 6.283); g.stroke(); g.setLineDash([]);
+        g.fillStyle = '#f5c542'; g.beginPath(); g.arc(0, 0, s * 0.2, 0, 6.283); g.fill();
+      } else if (p.kind === 'card') {
+        g.scale(sx, 1);
+        const cw = s, ch = s * 1.4;
+        g.fillStyle = '#f7f3ea'; rr(-cw / 2, -ch / 2, cw, ch, s * 0.12); g.fill();
+        g.strokeStyle = '#c9a227'; g.lineWidth = s * 0.04; rr(-cw / 2 + s * 0.08, -ch / 2 + s * 0.08, cw - s * 0.16, ch - s * 0.16, s * 0.08); g.stroke();
+        g.fillStyle = p.suit[1]; g.font = `${s * 0.7}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(p.suit[0], 0, s * 0.04);
+      } else {
+        g.fillStyle = '#f7f3ea'; rr(-s, -s, s * 2, s * 2, s * 0.35); g.fill();
+        g.fillStyle = '#c8102e';
+        const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[p.pips];
+        for (const [a, b] of P) { g.beginPath(); g.arc(a * s * 0.5, b * s * 0.5, s * 0.18, 0, 6.283); g.fill(); }
+      }
+      g.restore();
+    }
     function frame() {
       g.clearRect(0, 0, w, h);
+      const still = settings.reduceMotion;
+      for (const p of props) {
+        if (!still) { p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.flip += 0.008; }
+        if (p.y > h + 80 * dpr) Object.assign(p, spawnProp(false));
+        drawProp(p);
+      }
       for (const p of parts) {
-        if (!settings.reduceMotion) { p.x += p.vx; p.y += p.vy; p.tw += 0.03; }
+        if (!still) { p.x += p.vx; p.y += p.vy; p.tw += 0.03; }
         if (p.y < -20) Object.assign(p, spawn(false));
         const a = p.a * (0.6 + 0.4 * Math.sin(p.tw));
         g.beginPath(); g.fillStyle = `rgba(${p.col},${a})`; g.shadowColor = `rgba(${p.col},${a})`; g.shadowBlur = 8 * dpr;
         g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill();
       }
+      g.shadowBlur = 0;
       requestAnimationFrame(frame);
     }
     addEventListener('resize', resize);
     resize(); requestAnimationFrame(frame);
     return {};
   })();
+  // Marquee light bulbs around the menu logo
+  $$('.marquee .bulbs').forEach((row) => { const n = row.classList.contains('left') || row.classList.contains('right') ? 6 : 18; row.innerHTML = '<i></i>'.repeat(n); });
 
   // ═════════════════════════════════════════════════════════
   //  BALL MACHINE (canvas physics globe)

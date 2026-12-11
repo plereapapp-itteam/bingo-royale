@@ -21,6 +21,8 @@
 </head>
 <body>
   <canvas id="bg-particles" aria-hidden="true"></canvas>
+  <div class="spotlight left" aria-hidden="true"></div>
+  <div class="spotlight right" aria-hidden="true"></div>
 
   <!-- Global sound toggle -->
   <button id="btn-mute" class="icon-btn mute-btn" title="Mute / unmute" aria-label="Mute or unmute sounds">🔊</button>
@@ -36,8 +38,12 @@
           <span class="hball g">G<small>51</small></span>
           <span class="hball o">O<small>69</small></span>
         </div>
-        <h1 class="logo"><span class="logo-top">BINGO</span><span class="logo-bottom">ROYALE</span></h1>
-        <p class="tagline">Real-time multiplayer bingo for 3 – 10 players</p>
+        <div class="marquee">
+          <div class="bulbs top" aria-hidden="true"></div><div class="bulbs bottom" aria-hidden="true"></div>
+          <div class="bulbs left" aria-hidden="true"></div><div class="bulbs right" aria-hidden="true"></div>
+          <h1 class="logo"><span class="logo-top">BINGO</span><span class="logo-bottom">ROYALE</span></h1>
+          <p class="tagline">Real-time multiplayer bingo for 3 – 10 players</p>
+        </div>
       </div>
 
       <div id="resume-card" class="glass resume-card hidden">
