@@ -280,6 +280,121 @@
   const machines = $$('.ball-machine').map((c) => new BallMachine(c));
 
   // ═════════════════════════════════════════════════════════
+  //  ANIMATED CALLER — dealer who reaches in, draws and calls each ball
+  // ═════════════════════════════════════════════════════════
+  const BALL_HEX = { B: '#2f7bff', I: '#ff3b5c', N: '#a26bff', G: '#1fc773', O: '#ff9f1c' };
+  function callerSVG(k) {
+    const skin = `url(#cs${k})`, vest = `url(#cv${k})`, gold = `url(#cg${k})`;
+    return `<svg class="caller-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="cs${k}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#f6cfa6"/><stop offset="1" stop-color="#c78a5c"/></radialGradient>
+    <linearGradient id="cv${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22306e"/><stop offset="1" stop-color="#0b1236"/></linearGradient>
+    <linearGradient id="cg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#b9860f"/></linearGradient>
+    <radialGradient id="cb${k}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".3" class="c-ball-col" stop-color="#2f7bff"/><stop offset="1" class="c-ball-dark" stop-color="#173f8c"/></radialGradient>
+  </defs>
+  <ellipse cx="100" cy="291" rx="46" ry="6" fill="rgba(0,0,0,.4)"/>
+  <g class="c-all">
+    <path d="M80 212 h18 v68 h-18z" fill="#0b1030"/><path d="M102 212 h18 v68 h-18z" fill="#0b1030"/>
+    <ellipse cx="87" cy="283" rx="15" ry="6" fill="#06060f"/><ellipse cx="113" cy="283" rx="15" ry="6" fill="#06060f"/>
+    <g class="c-torso">
+      <g class="c-arm-r">
+        <path d="M138 136 L142 204" stroke="#eef1ff" stroke-width="17" stroke-linecap="round"/>
+        <rect x="134" y="199" width="16" height="7" rx="2" fill="${gold}"/>
+        <circle cx="142" cy="215" r="9.5" fill="${skin}"/>
+      </g>
+      <rect x="91" y="110" width="18" height="18" rx="6" fill="${skin}"/>
+      <path d="M64 132 Q100 119 136 132 L128 222 Q100 229 72 222 Z" fill="#eef1ff"/>
+      <path d="M64 132 Q78 126 92 128 L100 176 L100 225 Q86 226 72 222 Z" fill="${vest}"/>
+      <path d="M136 132 Q122 126 108 128 L100 176 L100 225 Q114 226 128 222 Z" fill="${vest}"/>
+      <path d="M92 128 L100 176 L108 128" fill="none" stroke="${gold}" stroke-width="2"/>
+      <circle cx="100" cy="187" r="2.8" fill="${gold}"/><circle cx="100" cy="200" r="2.8" fill="${gold}"/><circle cx="100" cy="213" r="2.8" fill="${gold}"/>
+      <path d="M114 151 l11 -4 l2.5 6 l-11 3z" fill="#ff3b5c"/>
+      <rect x="70" y="149" width="21" height="9" rx="2" fill="${gold}"/><rect x="73" y="152" width="15" height="1.6" fill="#6b4a00"/>
+      <path d="M92 123 L100 131 L89 137 Z" fill="#fff"/><path d="M108 123 L100 131 L111 137 Z" fill="#fff"/>
+      <path d="M100 130 L86 122 L86 138 Z M100 130 L114 122 L114 138 Z" fill="#e0213f"/><circle cx="100" cy="130" r="3.4" fill="#9e1028"/>
+      <g class="c-head">
+        <circle cx="68" cy="91" r="7" fill="${skin}"/><circle cx="132" cy="91" r="7" fill="${skin}"/>
+        <circle cx="100" cy="88" r="32" fill="${skin}"/>
+        <path d="M69 86 Q69 62 100 60 Q131 62 131 86 Q124 70 100 70 Q76 70 69 86Z" fill="#2a1a12"/>
+        <path d="M82 79 q6 -4 12 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M106 79 q6 -4 12 0" stroke="#2a1a12" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g class="c-eyes"><ellipse cx="88" cy="89" rx="3.8" ry="4.6" fill="#1a1230"/><ellipse cx="112" cy="89" rx="3.8" ry="4.6" fill="#1a1230"/><circle cx="89.3" cy="87.5" r="1.3" fill="#fff"/><circle cx="113.3" cy="87.5" r="1.3" fill="#fff"/></g>
+        <circle cx="80" cy="100" r="5" fill="rgba(255,100,100,.3)"/><circle cx="120" cy="100" r="5" fill="rgba(255,100,100,.3)"/>
+        <path d="M100 89 q5 8 -1 11" stroke="#a8693d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path class="c-mouth-closed" d="M92 110 q8 6 16 0" stroke="#7a2a2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <ellipse class="c-mouth-open" cx="100" cy="111.5" rx="6.5" ry="5" fill="#5a1620"/>
+        <path d="M100 104 q-8 -6 -16 0 q-6 3 -11 -2 q4 10 15 6 q8 -2 12 -4 q4 2 12 4 q11 4 15 -6 q-5 5 -11 2 q-8 -6 -16 0z" fill="#2a1a12"/>
+        <g transform="rotate(-7 100 58)">
+          <ellipse cx="100" cy="60" rx="37" ry="7" fill="#0b0b18"/>
+          <path d="M77 60 L81 24 Q100 18 119 24 L123 60 Z" fill="#161632"/>
+          <path d="M79.3 47 L120.7 47 L121.8 57 L78.2 57Z" fill="${gold}"/>
+          <path d="M85 28 Q88 26 92 26 L90 44 L83 44Z" fill="rgba(255,255,255,.12)"/>
+        </g>
+      </g>
+      <g class="c-arm-l">
+        <path d="M62 136 L58 204" stroke="#eef1ff" stroke-width="17" stroke-linecap="round"/>
+        <rect x="50" y="199" width="16" height="7" rx="2" fill="${gold}"/>
+        <g class="c-ball">
+          <circle cx="57" cy="234" r="15" fill="url(#cb${k})"/>
+          <circle cx="57" cy="234" r="9" fill="#fff"/>
+          <text class="c-ball-num" x="57" y="237.5" text-anchor="middle" font-family="Outfit, system-ui, sans-serif" font-weight="800" font-size="10" fill="#12152b">7</text>
+        </g>
+        <circle cx="58" cy="215" r="9.5" fill="${skin}"/>
+      </g>
+    </g>
+  </g>
+</svg><div class="caller-bubble"><b></b><span></span></div>`;
+  }
+  class Caller {
+    constructor(el, k) {
+      this.el = el; this.timers = []; this.busy = false;
+      el.innerHTML = callerSVG(k);
+      el.dataset.state = 'idle';
+      this.bubble = el.querySelector('.caller-bubble');
+    }
+    clear() { this.timers.forEach(clearTimeout); this.timers = []; this.el.classList.remove('talk'); this.bubble.classList.remove('show'); }
+    at(ms, fn) { this.timers.push(setTimeout(fn, ms)); }
+    state(s) { this.el.dataset.state = s; }
+    say(letter, text, color, ms) {
+      $('b', this.bubble).textContent = letter || '';
+      $('span', this.bubble).textContent = text;
+      this.bubble.style.setProperty('--bc', color || 'var(--ball-b)');
+      this.bubble.classList.add('show'); this.el.classList.add('talk');
+      this.at(ms, () => { this.bubble.classList.remove('show'); this.el.classList.remove('talk'); });
+    }
+    // Reach into the globe (0 ms) → pull the ball out and raise it (750 ms) → call it (1350 ms) → rest.
+    draw(n) {
+      this.clear(); this.busy = true;
+      const L = letterFor(n), col = BALL_HEX[L];
+      $('.c-ball-col', this.el).setAttribute('stop-color', col);
+      $('.c-ball-dark', this.el).setAttribute('stop-color', shade(col, -0.45));
+      $('.c-ball-num', this.el).textContent = n;
+      this.el.classList.remove('has-ball');
+      this.state('reach');
+      this.at(750, () => { this.el.classList.add('has-ball'); this.state('present'); });
+      this.at(1350, () => this.say(L, ` ${n}!`, col, 1700));
+      this.at(3300, () => this.state('idle'));
+      this.at(3700, () => { this.el.classList.remove('has-ball'); this.busy = false; });
+    }
+    gesture(kind, ms, line) {
+      if (this.busy && kind !== 'cheer') return;
+      this.clear(); this.el.classList.remove('has-ball');
+      this.state(kind);
+      if (line) this.say('', line, null, Math.min(ms, 2200));
+      this.at(ms, () => { this.state('idle'); this.busy = false; });
+    }
+    cheer(name) { this.busy = true; this.gesture('cheer', 2600, name ? `BINGO, ${name}!` : 'BINGO!'); this.busy = true; }
+    wave(line) { this.gesture('wave', 2000, line); }
+    shake() { this.gesture('shake', 900, 'Not yet!'); }
+  }
+  const callers = $$('.caller').map((el, i) => new Caller(el, i));
+  // Occasional friendly wave while waiting in the lobby.
+  setInterval(() => {
+    if (document.hidden || !S || S.phase !== 'lobby' || Math.random() > 0.35) return;
+    callers.forEach((c) => c.el.offsetParent && c.wave(['Welcome!', 'Get ready!', 'Good luck!'][Math.floor(Math.random() * 3)]));
+  }, 9000);
+
+  // ═════════════════════════════════════════════════════════
   //  CONFETTI + FIREWORKS
   // ═════════════════════════════════════════════════════════
   const FX = (() => {
@@ -675,13 +790,13 @@
     switch (ev.kind) {
       case 'joined': Sound.join(); toast(`${ev.name} joined`, 'ok', 1800); break;
       case 'left': toast(`${ev.name} was removed`, 'warn', 1800); break;
-      case 'roundStart': runCountdown(); break;
+      case 'roundStart': runCountdown(); callers.forEach((c) => c.wave("Let's play!")); break;
       case 'paused': toast('⏸ Game paused', 'warn', 1600); break;
       case 'resumed': toast('▶ Game resumed', 'ok', 1600); break;
       case 'allDrawn': toast('All 75 balls have been drawn!', 'gold', 3000); break;
-      case 'notYet': showNotYet(); break;
+      case 'notYet': showNotYet(); callers.forEach((c) => c.shake()); break;
       case 'claim': if (isHost) { Sound.claim(); toast(`${ev.name} called BINGO — ${ev.valid ? `VALID ✓ (#${ev.place})` : 'not valid ✗'}`, ev.valid ? 'ok' : 'error', 2600); } break;
-      case 'winner': showVictory(ev); break;
+      case 'winner': showVictory(ev); callers.forEach((c) => c.cheer(ev.name)); break;
       case 'roundOver': queueSummary({ title: `Round ${ev.round} complete`, reason: ev.reason }); break;
       case 'newRound': hideOverlays(); toast(`Round ${ev.round} — new cards dealt!`, 'gold', 2400); Sound.join(); break;
       case 'restarted': hideOverlays(); toast('Game restarted — scores reset', 'gold', 2400); break;
@@ -706,8 +821,10 @@
       shownBallCount = st.drawn.length;
       const n = st.drawn[st.drawn.length - 1];
       machines.forEach((m) => m.burst());
+      callers.forEach((c) => c.draw(n));
       Sound.rattle();
-      setTimeout(() => { if (S && S.drawn[S.drawn.length - 1] === n) { setCurrentBall(n, true); Sound.ball(); speakBall(n); renderBoards(); } }, 900);
+      // The current-ball reveal, chime and voice land when the caller holds the ball up and calls it.
+      setTimeout(() => { if (S && S.drawn[S.drawn.length - 1] === n) { setCurrentBall(n, true); Sound.ball(); speakBall(n); renderBoards(); } }, 1350);
     } else if (st.drawn.length !== shownBallCount) {
       shownBallCount = st.drawn.length;
       setCurrentBall(st.drawn[st.drawn.length - 1], false);
