@@ -427,17 +427,36 @@
   [['draw', 18], ['cheer', 18]].forEach(([sh, n]) => { for (let i = 1; i <= n; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
   const CHEER = Array.from({ length: 18 }, (_, i) => `cheer${i + 1}`);
   // Where the ball sits in the doctor's hand in each frame: [x, y, diameter] in sprite-cell pixels.
-  const HELD = {"draw8": [66, 164, 56], "draw9": [91, 168, 53], "draw10": [132, 158, 53], "draw11": [152, 152, 53], "draw12": [190, 160, 50], "draw13": [187, 156, 55], "draw14": [171, 145, 57], "draw15": [149, 143, 53], "draw16": [131, 120, 53], "draw17": [126, 122, 65], "draw18": [115, 112, 67]};
+  const HELD = {"draw8": [66.0, 169.0, 48.4], "draw9": [91.0, 169.2, 44.0], "draw10": [131.2, 160.0, 44.0], "draw11": [151.5, 155.0, 44.0], "draw12": [189.0, 162.0, 44.0], "draw13": [186.2, 157.0, 46.7], "draw14": [170.5, 148.0, 48.4], "draw15": [148.5, 144.8, 45.1], "draw16": [130.5, 121.5, 45.1], "draw17": [125.5, 124.6, 56.1], "draw18": [114.5, 114.0, 58.3]};
   // Path through the glass pipe into the tray (machine image pixels, 1254 px wide).
   const PIPE = [[840, 520], [930, 524], [990, 545], [1025, 600], [1032, 680], [1032, 790], [1040, 850], [1150, 852]]
     .map(([x, y]) => [(x / 1254 / U.W) * 100, ((y / 1254 + U.MT) / U.H) * 100]);
-  const PIPE_T = [0, 0.15, 0.27, 0.38, 0.5, 0.66, 0.8, 1];
+  // Smooth the pipe into ~40 points (Catmull-Rom) and time them by distance travelled, so the ball eases out of
+  // the globe, speeds up as it drops down the pipe, then rolls and settles in the tray.
+  const PIPE_PATH = (() => {
+    const P = PIPE, pts = [];
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+      for (let k = 0; k < 6; k++) {
+        const t = k / 6, t2 = t * t, t3 = t2 * t;
+        pts.push([0, 1].map((j) => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
+      }
+    }
+    pts.push(P[P.length - 1]);
+    const dist = [0];
+    for (let i = 1; i < pts.length; i++) dist.push(dist[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][1] - pts[i - 1][1]) * (U.H / U.W)));
+    const total = dist.at(-1);
+    // time per distance: slow out of the globe, fast down the drop, gentle roll into the tray
+    return pts.map((p, i) => { const d = dist[i] / total; return { x: p[0], y: p[1], d, t: d < 0.5 ? Math.pow(d / 0.5, 0.75) * 0.55 : 0.55 + Math.pow((d - 0.5) / 0.5, 1.6) * 0.45 }; });
+  })();
   const ballHTML = (n, cls = '') => { const L = letterFor(n); return `<span class="rball ${L} ${cls}"><span><i>${L}</i><b>${n}</b></span></span>`; };
 
   class Caller {
     constructor(stage) {
       this.stage = stage; this.el = $('.caller', stage); this.timers = []; this.busy = false; this.heldOn = false;
-      this.img = document.createElement('img'); this.img.alt = ''; this.img.draggable = false; this.el.appendChild(this.img);
+      // Two stacked sprite layers: each new frame fades in over the previous one for smooth motion.
+      this.imgs = [0, 1].map(() => { const im = document.createElement('img'); im.alt = ''; im.draggable = false; this.el.appendChild(im); return im; });
+      this.front = 0;
       this.bubble = document.createElement('div'); this.bubble.className = 'caller-bubble'; this.bubble.innerHTML = '<b></b><span></span>';
       this.travel = document.createElement('span'); this.travel.className = 'rball travel-ball';
       this.held = document.createElement('span'); this.held.className = 'rball held-ball';
@@ -446,10 +465,21 @@
       this.frame('draw1');
     }
     frame(name) {
-      this.img.src = FRAME_URL[name];
+      const url = FRAME_URL[name];
+      if (this.cur !== name) {
+        const back = this.imgs[1 - this.front], front = this.imgs[this.front];
+        back.src = url;
+        back.classList.remove('fade-in', 'fade-out'); front.classList.remove('fade-in', 'fade-out');
+        void back.offsetWidth;
+        back.classList.add('fade-in'); front.classList.add('fade-out'); // true cross-fade: old out, new in
+        back.style.zIndex = 2; front.style.zIndex = 1;
+        this.front = 1 - this.front; this.cur = name;
+      }
       const h = HELD[name];
       if (h && this.heldOn) {
-        Object.assign(this.held.style, { display: 'block', left: `${((U.DL + (h[0] / 444) * U.DS) / U.W) * 100}%`, top: `${((U.DT + (h[1] / 444) * U.DS) / U.H) * 100}%`, width: `${((h[2] / 444) * U.DS / U.W) * 100}%` });
+        const pos = { left: `${((U.DL + (h[0] / 444) * U.DS) / U.W) * 100}%`, top: `${((U.DT + (h[1] / 444) * U.DS) / U.H) * 100}%`, width: `${((h[2] / 444) * U.DS / U.W) * 100}%` };
+        if (this.held.style.display !== 'block') { this.held.style.transition = 'none'; Object.assign(this.held.style, pos, { display: 'block' }); void this.held.offsetWidth; this.held.style.transition = ''; }
+        else Object.assign(this.held.style, pos);
       } else this.held.style.display = 'none';
     }
     setBall(el, n, role) { const L = letterFor(n); el.className = `rball ${L} ${role}`; el.innerHTML = `<span><i>${L}</i><b>${n}</b></span>`; }
@@ -481,8 +511,14 @@
       this.at(500, () => {
         this.travel.style.display = 'block';
         if (this.travel.animate) {
-          this.anim = this.travel.animate(PIPE.map(([x, y], i) => ({ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) rotate(${i * 80}deg)`, offset: PIPE_T[i] })),
-            { duration: 650, easing: 'linear', fill: 'forwards' });
+          const end = PIPE_PATH.at(-1), dia = 58 / 1254;
+          const frames = PIPE_PATH.map((p) => ({ left: `${p.x}%`, top: `${p.y}%`, transform: `translate(-50%, -50%) rotate(${Math.round(p.d * 900)}deg)`, offset: p.t }));
+          frames.push({ left: `${end.x}%`, top: `${end.y}%`, transform: 'translate(-50%, -50%) rotate(900deg)', offset: 1 });
+          this.anim = this.travel.animate(frames, { duration: 640, easing: 'linear', fill: 'forwards' });
+          // small settle bounce in the tray
+          this.at(650, () => { this.anim = this.travel.animate([{ transform: 'translate(-50%, -50%) rotate(900deg)' }, { transform: 'translate(-50%, -62%) rotate(930deg)' }, { transform: 'translate(-50%, -50%) rotate(945deg)' }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
+            Object.assign(this.travel.style, { left: `${end.x}%`, top: `${end.y}%` }); });
+          void dia;
         } else Object.assign(this.travel.style, { left: `${PIPE.at(-1)[0]}%`, top: `${PIPE.at(-1)[1]}%` });
       });
       this.at(1200, () => this.stage.classList.remove('drawing'));

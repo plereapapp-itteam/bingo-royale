@@ -590,10 +590,15 @@ body.reduce-motion .spotlight { display: none; }
 @keyframes airSpin { to { transform: rotate(360deg); } }
 @keyframes machineShake { 0% { transform: translate(0,0); } 25% { transform: translate(1px,-1px) rotate(.35deg); } 50% { transform: translate(-1px,1px); } 75% { transform: translate(1px,1px) rotate(-.35deg); } 100% { transform: translate(0,0); } }
 
-.caller { position: absolute; left: 48.49%; top: 25.5%; width: 59.4%; aspect-ratio: 1; z-index: 2; pointer-events: none; }
+.caller { position: absolute; left: 48.49%; top: 25.5%; width: 59.4%; aspect-ratio: 1; z-index: 3; pointer-events: none; animation: docBreathe 3.4s ease-in-out infinite; transform-origin: 50% 97%; }
 .caller::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: 1.5%; height: 4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), transparent); z-index: -1; }
-.caller img { width: 100%; height: 100%; display: block; transform-origin: 50% 97%; animation: docBreathe 3.4s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); user-select: none; }
-.caller.shake img { animation: docShake .55s ease-in-out; }
+.caller img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 10px rgba(0,0,0,.45)); user-select: none; }
+.caller img { opacity: 0; }
+.caller img.fade-in { animation: frameIn .09s linear both; }
+.caller img.fade-out { animation: frameOut .09s linear both; }
+@keyframes frameIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes frameOut { from { opacity: 1; } to { opacity: 0; } }
+.caller.shake { animation: docShake .55s ease-in-out; }
 @keyframes docBreathe { 50% { transform: scaleY(1.012); } }
 @keyframes docShake { 20%, 60% { transform: translateX(-3%) rotate(-2deg); } 40%, 80% { transform: translateX(3%) rotate(2deg); } }
 
@@ -604,8 +609,9 @@ body.reduce-motion .spotlight { display: none; }
 .rball > span { position: absolute; left: 49%; top: 51.4%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; line-height: .86; color: #12152b; font-weight: 800; }
 .rball i { font-style: normal; font-family: var(--font-display); font-size: 13cqw; opacity: .8; }
 .rball b { font-family: var(--font-display); font-weight: 400; font-size: 27cqw; letter-spacing: -.02em; }
-.travel-ball, .held-ball { transform: translate(-50%, -50%); z-index: 3; display: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
-.held-ball { z-index: 4; }
+.travel-ball, .held-ball { transform: translate(-50%, -50%); z-index: 2; display: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
+/* The drawn ball sits behind the doctor's fingers and glides between animation frames */
+.held-ball { z-index: 2; transition: left .1s linear, top .1s linear, width .1s linear; }
 
 .caller-bubble { position: absolute; right: 31%; top: 13%; z-index: 5; white-space: nowrap; font-family: var(--font-display); font-size: clamp(.8rem, 5.2cqw, 1.6rem); color: #12152b;
   background: linear-gradient(180deg, #fff, #e6ebff); padding: .3em .6em; border-radius: 14px; box-shadow: 0 8px 22px rgba(0,0,0,.45), 0 0 0 2px rgba(245,197,66,.85);
