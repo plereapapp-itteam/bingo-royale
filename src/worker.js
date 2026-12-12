@@ -401,7 +401,7 @@ export class BingoRoom extends DurableObject {
       }
       case 'start': {
         if (r.phase !== 'lobby') return fail('Start is only available from the lobby. Use NEXT ROUND first.');
-        if (r.players.length < MIN_PLAYERS) return fail(`At least ${MIN_PLAYERS} players are needed to start.`);
+        if (r.players.length < MIN_PLAYERS) return fail('Wait for at least one player to join before starting.');
         r.phase = 'playing';
         r.roundStartedAt = Date.now();
         r.drawn = [];

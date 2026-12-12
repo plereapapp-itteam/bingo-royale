@@ -1,6 +1,6 @@
 # 👑 BINGO ROYALE
 
-BINGO ROYALE is a real-time multiplayer 75-ball Bingo game for 3 to 10 players. It runs on **Cloudflare Workers + Durable Objects**, and you can serve the frontend from **Cloudflare Pages** or from the Worker itself.
+BINGO ROYALE is a real-time multiplayer 75-ball Bingo game for up to 10 players. It runs on **Cloudflare Workers + Durable Objects**, and you can serve the frontend from **Cloudflare Pages** or from the Worker itself.
 
 - Private rooms with six-character codes and share links
 - A host dashboard with START, DRAW BALL, AUTO DRAW (5/10/15/20 s), PAUSE, RESUME, END ROUND, NEXT ROUND, RESTART and END GAME
@@ -152,12 +152,12 @@ git push
 
 > If you only use the Worker URL from step 3, leave `serverUrl` as `""`. The frontend and backend are then on the same origin and nothing else needs connecting.
 
-## 7 · Test with 3–10 players on different devices
+## 7 · Test with up to 10 players on different devices
 
 1. **Host:** open your Pages URL on a laptop, choose **CREATE GAME**, pick the pattern and draw mode, then **CREATE ROOM**.
 2. Share the room using **📋 Code**, **🔗 Link** or **📤 Share** (on mobile).
 3. **Players:** on phones, tablets or other computers, open the link (or tap **JOIN GAME** and type the code) and enter a nickname. Each player shows up live in the host's player list.
-4. Once at least 3 players have joined, the host presses **START GAME**. Everyone sees a 3-2-1-GO countdown.
+4. As soon as at least one player has joined, the host can press **START GAME**. Everyone sees a 3-2-1-GO countdown.
 5. Use **DRAW BALL**, or turn on **AUTO DRAW** and pick an interval. Players tap called numbers to daub them and press **BINGO!**
 6. Things worth checking:
    - Press BINGO too early: that player sees **NOT YET BINGO!** and the host sees the failed claim.
@@ -189,7 +189,7 @@ npx wrangler rollback      # roll the Worker back to the previous version
 
 ## Game rules (server-enforced)
 
-- A round can't start with fewer than 3 players, and a room never holds more than 10. The host can set a lower cap.
+- There is no minimum: a round can start once one player has joined. A room never holds more than 10, and the host can set a lower cap.
 - Once a round has started, new players can't join unless the host turns on **Allow late joining**.
 - Balls are drawn from a server-side shuffled pool, so a number can never repeat.
 - A cell only counts as marked if its number has really been called. The FREE centre always counts.

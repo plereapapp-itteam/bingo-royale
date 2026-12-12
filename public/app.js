@@ -1227,7 +1227,7 @@
 
     $('#host-players').innerHTML = playerListHTML(st.players, { host: true });
     $('.js-start-hint').textContent = st.phase === 'lobby'
-      ? (enough ? `Ready! Press START GAME when everyone is in.` : `Need ${st.minPlayers - st.players.length} more player${st.minPlayers - st.players.length > 1 ? 's' : ''} to start (min ${st.minPlayers}).`)
+      ? (enough ? `Ready! Press START GAME when everyone is in.` : 'Waiting for players to join. You can start as soon as one player is in.')
       : st.phase === 'roundOver' ? 'Round finished. Press NEXT ROUND to deal new cards.' : st.phase === 'ended' ? 'Game over. RESTART GAME to play again.' : '';
 
     // Claims log
