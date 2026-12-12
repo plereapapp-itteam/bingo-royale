@@ -208,7 +208,9 @@
   // Bingo-hall call, slow and spaced:  "B" … (2 s) … "10" … "1" … (2 s) … "0"     single digit: "B" … (2 s) … "7"
   function speakBall(n) {
     const L = letterFor(n);
-    const parts = [[L, 2000]];
+    // Spoken by sound, not as a capital letter (some voices read a lone "B" as "capital B").
+    const SAY = { B: 'bee', I: 'eye', N: 'en', G: 'gee', O: 'oh' };
+    const parts = [[SAY[L], 2000]];
     if (n > 9) { const [a, b] = String(n); parts.push([String(n), 700], [a, 2000], [b, 0]); }
     else parts.push([String(n), 0]);
     Voice.sayParts(parts);
