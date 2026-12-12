@@ -392,7 +392,8 @@
   // doctor sprite cell (444 px) is 0.95 wide with its top-left at (0.746, 0.3157).
   const U = { W: 1.6, H: 1.24, DL: 0.746, DT: 0.3157, DS: 0.95 };
   const FRAME_URL = {};
-  ['draw', 'win'].forEach((sh) => { for (let i = 1; i <= 8; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
+  [['draw', 8], ['cheer', 18]].forEach(([sh, n]) => { for (let i = 1; i <= n; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
+  const CHEER = Array.from({ length: 18 }, (_, i) => `cheer${i + 1}`);
   // Where the ball sits in the doctor's hand in each frame: [x, y, diameter] in sprite-cell pixels.
   const HELD = { draw4: [80, 170, 46], draw5: [163, 141, 46], draw6: [186, 142, 46], draw7: [150, 98, 46], draw8: [142, 101, 54] };
   // Path through the glass pipe into the tray (machine image pixels, 1254 px wide).
@@ -462,13 +463,15 @@
     play(frames, step) { frames.forEach((f, i) => this.at(i * step, () => this.frame(f))); return frames.length * step; }
     cheer(name) {
       this.clear(); this.busy = true;
-      const t = this.play(['win3', 'win4', 'win5', 'win6', 'win5', 'win6', 'win4', 'win5', 'win6', 'win7', 'win7', 'win8', 'win8', 'win8'], 220);
-      this.say('', name ? `BINGO, ${name}!` : 'BINGO!', null, 2600);
-      this.at(t + 400, () => { this.frame('draw1'); this.busy = false; });
+      // 18-frame celebration: open arms → fist pumps → crouch → jump → land → clap → thumbs up (held).
+      const t = this.play(CHEER, 130);
+      this.say('', name ? `BINGO, ${name}!` : 'BINGO!', null, 2800);
+      this.at(t + 900, () => { this.frame('draw1'); this.busy = false; });
     }
     wave(line) {
       if (this.busy) return;
-      this.clear(); this.frame('win2'); if (line) this.say('', line, null, 1800);
+      this.clear(); this.play(['cheer2', 'cheer3', 'cheer3', 'cheer3', 'cheer3', 'cheer3', 'cheer3', 'cheer3', 'cheer3', 'cheer3', 'cheer3', 'cheer2'], 150);
+      if (line) this.say('', line, null, 1800);
       this.at(1900, () => this.frame('draw1'));
     }
     shake() {
