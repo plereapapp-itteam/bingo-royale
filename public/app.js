@@ -424,7 +424,7 @@
   // doctor sprite cell (444 px) is 0.95 wide with its top-left at (0.746, 0.3157).
   const U = { W: 1.6, H: 1.24, DL: 0.8087, DT: 0.3157, DS: 0.95, MT: 0.0402 }; // MT = machine nudged down so the tray meets his hand
   const FRAME_URL = {};
-  [['draw', 32], ['cheer', 18]].forEach(([sh, n]) => { for (let i = 1; i <= n; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
+  [['draw', 31], ['cheer', 18]].forEach(([sh, n]) => { for (let i = 1; i <= n; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
   const CHEER = Array.from({ length: 18 }, (_, i) => `cheer${i + 1}`);
   // Where the ball sits in the doctor's hand in each frame: [x, y, diameter] in sprite-cell pixels.
   const HELD = {"draw10": [50.6, 188.6, 51.6], "draw11": [56.0, 188.0, 50.6], "draw12": [80.8, 188.0, 48.9], "draw13": [94.5, 186.5, 49.5], "draw14": [122.5, 175.0, 53.9], "draw15": [163.9, 174.0, 48.7], "draw16": [185.0, 177.5, 48.4], "draw17": [173.5, 180.0, 49.5], "draw18": [159.0, 176.5, 49.5], "draw19": [156.0, 177.5, 50.6], "draw20": [147.0, 172.0, 48.4], "draw21": [120.5, 160.5, 49.5], "draw22": [120.5, 157.5, 53.9], "draw23": [109.0, 146.5, 59.4], "draw24": [95.0, 128.3, 66.0], "draw25": [100.5, 122.0, 64.9], "draw26": [100.5, 128.0, 64.9], "draw27": [98.5, 127.0, 62.7], "draw28": [94.0, 128.6, 63.8], "draw29": [90.0, 128.0, 63.8], "draw30": [86.0, 129.0, 66.0], "draw31": [80.0, 131.0, 70.4], "draw32": [118.5, 124.0, 56.1]};
@@ -505,7 +505,7 @@
       this.travel.style.width = `${(58 / 1254 / U.W) * 100}%`;
       this.stage.classList.add('drawing');
       // 32-frame draw: look at the machine (1–4) → reach for the tray (5–9) → grab (10) → bring it in and read it (11–23)
-      // → raise it (24–29) → present it with the other arm open and call it (30–32).
+      // → raise it (24–29) → present it with the other arm open and call it (30–31).
       ['draw1', 'draw2', 'draw3', 'draw4'].forEach((f, i) => this.at(i * 110, () => this.frame(f)));
       this.at(500, () => {
         this.travel.style.display = 'block';
@@ -525,7 +525,7 @@
       for (let k = 11; k <= 29; k++) this.at(1150 + (k - 10) * 70, () => this.frame(`draw${k}`));
       this.at(CALL_AT, () => { this.frame('draw30'); this.say(L, ` ${n}!`, col, n > 9 ? 4800 : 3000); });
       this.at(CALL_AT + 70, () => this.frame('draw31'));
-      this.at(CALL_AT + 140, () => this.frame('draw32'));
+      // Frame 32 is skipped: its ball-holding hand has extra fingers, so he holds the frame 31 pose (five fingers).
       this.at(CALL_AT + (n > 9 ? 4950 : 3150), () => { this.heldOn = false; this.frame('draw1'); this.busy = false; });
     }
     play(frames, step) { frames.forEach((f, i) => this.at(i * step, () => this.frame(f))); return frames.length * step; }
