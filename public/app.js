@@ -165,23 +165,53 @@
       this.unlocked = true;
       try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch { /* ignore */ }
     },
+    seq: 0,
+    utter(text, rate) {
+      const u = new SpeechSynthesisUtterance(text);
+      if (!this.voice) this.pick();
+      if (this.voice) u.voice = this.voice;
+      u.lang = this.voice?.lang || 'en-US';
+      u.rate = rate; u.pitch = 0.95; u.volume = Math.min(1, settings.volume / 100 + 0.15);
+      return u;
+    },
+    stop() {
+      this.seq++;
+      try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch { /* ignore */ }
+    },
     say(text) {
       if (!this.ok || !settings.voice || !settings.sound) return;
-      try {
-        if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        if (!this.voice) this.pick();
-        if (this.voice) u.voice = this.voice;
-        u.lang = this.voice?.lang || 'en-US';
-        u.rate = 0.9; u.pitch = 0.95; u.volume = Math.min(1, settings.volume / 100 + 0.15);
-        setTimeout(() => speechSynthesis.speak(u), 60); // Chrome drops a speak() issued right after cancel()
-      } catch { /* ignore */ }
+      this.stop();
+      try { const u = this.utter(text, 0.9); setTimeout(() => speechSynthesis.speak(u), 60); } catch { /* ignore */ } // Chrome drops a speak() right after cancel()
+    },
+    // Speak a list of [text, pauseAfterMs] parts one after another, slowly, with real pauses in between.
+    // A newer call (next ball, mute) cancels the rest.
+    sayParts(parts, rate = 0.78) {
+      if (!this.ok || !settings.voice || !settings.sound) return;
+      this.stop();
+      const id = this.seq;
+      const next = (i) => {
+        if (id !== this.seq || i >= parts.length || !settings.voice || !settings.sound) return;
+        const [text, pause] = parts[i];
+        let done = false;
+        const go = () => { if (done) return; done = true; setTimeout(() => next(i + 1), pause); };
+        try {
+          const u = this.utter(text, rate);
+          u.onend = go; u.onerror = go;
+          speechSynthesis.speak(u);
+        } catch { /* ignore */ }
+        setTimeout(go, 700 + text.length * 260); // safety net if a browser never fires onend
+      };
+      setTimeout(() => next(0), 60);
     },
   };
   if (Voice.ok) { Voice.pick(); speechSynthesis.addEventListener?.('voiceschanged', () => Voice.pick()); }
+  // Bingo-hall call, slow and spaced:  "B" … (2 s) … "10" … "1" … (2 s) … "0"     single digit: "B" … (2 s) … "7"
   function speakBall(n) {
     const L = letterFor(n);
-    Voice.say(n > 9 ? `${L}, ${n}. ${L}, ${String(n).split('').join(', ')}.` : `${L}, ${n}.`);
+    const parts = [[L, 2000]];
+    if (n > 9) { const [a, b] = String(n); parts.push([String(n), 700], [a, 2000], [b, 0]); }
+    else parts.push([String(n), 0]);
+    Voice.sayParts(parts);
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { Sound.unlock(); Voice.unlock(); setTimeout(updateSoundGate, 400); }, { passive: true }));
   // Browsers block audio until the page is tapped — show a button until sound is unlocked.
@@ -458,8 +488,8 @@
       this.at(1150, () => { this.travel.style.display = 'none'; this.heldOn = true; this.frame('draw8'); });
       [['draw9', 1250], ['draw10', 1350], ['draw11', 1450], ['draw12', 1550], ['draw13', 1650], ['draw14', 1800], ['draw15', 1950], ['draw16', 2050], ['draw17', 2150]]
         .forEach(([f, t]) => this.at(t, () => this.frame(f)));
-      this.at(2250, () => { this.frame('draw18'); this.say(L, ` ${n}!`, col, 1700); });
-      this.at(4000, () => { this.heldOn = false; this.frame('draw1'); this.busy = false; });
+      this.at(2250, () => { this.frame('draw18'); this.say(L, ` ${n}!`, col, n > 9 ? 6200 : 3000); });
+      this.at(n > 9 ? 8600 : 5400, () => { this.heldOn = false; this.frame('draw1'); this.busy = false; });
     }
     play(frames, step) { frames.forEach((f, i) => this.at(i * step, () => this.frame(f))); return frames.length * step; }
     cheer(name) {
@@ -810,7 +840,7 @@
   $('#set-motion').onchange = (e) => { settings.reduceMotion = e.target.checked; saveSettings(); applySettingsUI(); };
   $('#set-name').onchange = (e) => { settings.nickname = e.target.value.trim().slice(0, 16); saveSettings(); applySettingsUI(); };
   $('#btn-test-sound').onclick = () => { Sound.unlock(); Voice.unlock(); setTimeout(() => { Sound.drawing(); setTimeout(() => { Sound.ball(); speakBall(42); }, 1350); }, 60); };
-  $('#btn-mute').onclick = () => { settings.sound = !settings.sound; saveSettings(); applySettingsUI(); if (!settings.sound && 'speechSynthesis' in window) speechSynthesis.cancel(); toast(settings.sound ? 'Sound on' : 'Sound muted', 'info', 1200); };
+  $('#btn-mute').onclick = () => { settings.sound = !settings.sound; saveSettings(); applySettingsUI(); if (!settings.sound && Voice.ok) Voice.stop(); toast(settings.sound ? 'Sound on' : 'Sound muted', 'info', 1200); };
 
   $('#sound-gate').onclick = () => { Sound.unlock(); Voice.unlock(); setTimeout(() => { Sound.join(); Voice.say('Sound on. Good luck!'); updateSoundGate(); }, 120); };
 
