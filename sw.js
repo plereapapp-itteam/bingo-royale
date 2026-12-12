@@ -1,6 +1,6 @@
 // BINGO ROYALE service worker — caches the app shell so the game installs and loads fast.
 // Live game traffic (/api/*, WebSockets) is never cached.
-const VERSION = 'bingo-royale-v1.11.1';
+const VERSION = 'bingo-royale-v1.12.0';
 const SHELL = [
   './',
   './index.html',
