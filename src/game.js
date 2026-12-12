@@ -5,7 +5,7 @@
 export const LETTERS = ['B', 'I', 'N', 'G', 'O'];
 export const FREE_INDEX = 12;
 export const MIN_PLAYERS = 1; // no minimum: a round can start as soon as one player has joined
-export const MAX_PLAYERS = 10;
+export const MAX_PLAYERS = 40;
 export const INTERVALS = [5, 10, 15, 20];
 export const POINTS = [100, 70, 50]; // 4th place onward = 25
 export const OTHER_POINTS = 25;

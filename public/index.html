@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>BINGO ROYALE — Multiplayer Bingo</title>
-  <meta name="description" content="Real-time multiplayer Bingo for up to 10 players. Create a private room, share the code, and race to BINGO!" />
+  <meta name="description" content="Real-time multiplayer Bingo for up to 40 players. Create a private room, share the code, and race to BINGO!" />
   <meta name="theme-color" content="#060b24" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -16,8 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.13.0" />
-  <script src="config.js?v=1.13.0"></script>
+  <link rel="stylesheet" href="style.css?v=1.14.0" />
+  <script src="config.js?v=1.14.0"></script>
 </head>
 <body>
   <canvas id="bg-particles" aria-hidden="true"></canvas>
@@ -44,7 +44,7 @@
           <div class="bulbs top" aria-hidden="true"></div><div class="bulbs bottom" aria-hidden="true"></div>
           <div class="bulbs left" aria-hidden="true"></div><div class="bulbs right" aria-hidden="true"></div>
           <h1 class="logo"><span class="logo-top">BINGO</span><span class="logo-bottom">ROYALE</span></h1>
-          <p class="tagline">Real-time multiplayer bingo for up to 10 players</p>
+          <p class="tagline">Real-time multiplayer bingo for up to 40 players</p>
         </div>
       </div>
 
@@ -80,9 +80,9 @@
       </header>
       <form id="form-create" class="glass form-card" autocomplete="off">
         <label class="field">
-          <span class="field-label">Maximum players <b id="max-players-out">10</b></span>
-          <input id="create-max" type="range" min="1" max="10" value="10" />
-          <span class="range-ticks"><i>1</i><i>10</i></span>
+          <span class="field-label">Maximum players <b id="max-players-out">40</b></span>
+          <input id="create-max" type="range" min="1" max="40" value="40" />
+          <span class="range-ticks"><i>1</i><i>40</i></span>
         </label>
 
         <div class="field">
@@ -145,7 +145,7 @@
         <h2>How to Play</h2>
       </header>
       <div class="howto-grid">
-        <article class="glass howto-card"><div class="howto-num">1</div><h3>Gather up to 10 players</h3><p>The host taps <b>CREATE GAME</b> and shares the six-character room code or link. Everyone else taps <b>JOIN GAME</b> and picks a nickname.</p></article>
+        <article class="glass howto-card"><div class="howto-num">1</div><h3>Gather up to 40 players</h3><p>The host taps <b>CREATE GAME</b> and shares the six-character room code or link. Everyone else taps <b>JOIN GAME</b> and picks a nickname.</p></article>
         <article class="glass howto-card"><div class="howto-num">2</div><h3>Get your card</h3><p>Each player gets a unique 5×5 card. Columns hold <b>B</b> 1–15, <b>I</b> 16–30, <b>N</b> 31–45, <b>G</b> 46–60, <b>O</b> 61–75. The centre is a free space.</p></article>
         <article class="glass howto-card"><div class="howto-num">3</div><h3>Daub called numbers</h3><p>Balls are drawn from the machine for everyone at the same moment. Tap a number on your card to mark it. You can only mark numbers that have been called.</p></article>
         <article class="glass howto-card"><div class="howto-num">4</div><h3>Shout BINGO!</h3><p>Complete the round's pattern and hit the big <b>BINGO!</b> button. The server checks your card. A wrong call just says <i>NOT YET BINGO!</i> and play goes on.</p></article>
@@ -186,7 +186,7 @@
         <div class="glass lobby-main">
           <div class="eyebrow">Round <span class="js-round">1</span></div>
           <h2 class="lobby-title">Waiting for the host to start…</h2>
-          <p class="lobby-sub"><span class="js-player-count">0</span> / <span class="js-max">10</span> players joined</p>
+          <p class="lobby-sub"><span class="js-player-count">0</span> / <span class="js-max">40</span> players joined</p>
           <div class="lobby-pattern"><span>Pattern:</span> <b class="js-pattern-name"></b><div class="mini-pattern js-pattern-mini"></div></div>
           <ul id="lobby-players" class="player-list"></ul>
           <div class="waiting-dots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -296,8 +296,8 @@
           <div id="host-patterns" class="pattern-picker compact"></div>
         </div>
         <label class="field">
-          <span class="field-label">Max players <b id="host-max-out">10</b></span>
-          <input id="host-max" type="range" min="1" max="10" />
+          <span class="field-label">Max players <b id="host-max-out">40</b></span>
+          <input id="host-max" type="range" min="1" max="40" />
         </label>
         <label class="switch-row"><span>Allow late joining</span><input id="host-late" type="checkbox" class="switch" /></label>
         </div>
@@ -338,7 +338,7 @@
       <!-- Players / claims / leaderboard -->
       <aside class="side-col">
         <div class="glass panel">
-          <h3 class="panel-title">Players <span class="count-badge"><span class="js-player-count">0</span>/<span class="js-max">10</span></span></h3>
+          <h3 class="panel-title">Players <span class="count-badge"><span class="js-player-count">0</span>/<span class="js-max">40</span></span></h3>
           <ul id="host-players" class="player-list host"></ul>
           <p class="hint js-start-hint"></p>
         </div>
@@ -404,6 +404,6 @@
 
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
-  <script src="app.js?v=1.13.0"></script>
+  <script src="app.js?v=1.14.0"></script>
 </body>
 </html>

@@ -648,3 +648,7 @@ body.reduce-motion .spotlight { display: none; }
   .machine-panel { flex-direction: column; }
   .machine-panel .tube-rail { max-width: 380px; }
 }
+
+/* Up to 40 players: long lists scroll inside their panels instead of stretching the page */
+.side-col .leaderboard, #host-players, #lobby-players { max-height: 440px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.observer-grid { max-height: 900px; overflow-y: auto; overscroll-behavior: contain; }

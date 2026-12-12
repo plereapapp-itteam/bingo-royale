@@ -419,7 +419,7 @@
   // ═════════════════════════════════════════════════════════
   //  3D STAGE — real machine, ball rolling out of the pipe, and the doctor caller (sprite frames)
   // ═════════════════════════════════════════════════════════
-  const ASSET_V = '1.13.0'; // bump on every release so browsers fetch fresh frames instead of old cached ones
+  const ASSET_V = '1.14.0'; // bump on every release so browsers fetch fresh frames instead of old cached ones
   const BALL_HEX = { B: '#2f7bff', I: '#ff3b5c', N: '#a26bff', G: '#1fc773', O: '#ff9f1c' };
   // Stage geometry in "machine widths": machine is 1×1 at top-left, stage is 1.6 × 1.24,
   // doctor sprite cell (444 px) is 0.95 wide with its top-left at (0.746, 0.3157).

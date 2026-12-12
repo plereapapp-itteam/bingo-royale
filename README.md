@@ -1,6 +1,6 @@
 # 👑 BINGO ROYALE
 
-BINGO ROYALE is a real-time multiplayer 75-ball Bingo game for up to 10 players. It runs on **Cloudflare Workers + Durable Objects**, and you can serve the frontend from **Cloudflare Pages** or from the Worker itself.
+BINGO ROYALE is a real-time multiplayer 75-ball Bingo game for up to 40 players. It runs on **Cloudflare Workers + Durable Objects**, and you can serve the frontend from **Cloudflare Pages** or from the Worker itself.
 
 - Private rooms with six-character codes and share links
 - A host dashboard with START, DRAW BALL, AUTO DRAW (5/10/15/20 s), PAUSE, RESUME, END ROUND, NEXT ROUND, RESTART and END GAME
@@ -152,7 +152,7 @@ git push
 
 > If you only use the Worker URL from step 3, leave `serverUrl` as `""`. The frontend and backend are then on the same origin and nothing else needs connecting.
 
-## 7 · Test with up to 10 players on different devices
+## 7 · Test with up to 40 players on different devices
 
 1. **Host:** open your Pages URL on a laptop, choose **CREATE GAME**, pick the pattern and draw mode, then **CREATE ROOM**.
 2. Share the room using **📋 Code**, **🔗 Link** or **📤 Share** (on mobile).
@@ -189,7 +189,7 @@ npx wrangler rollback      # roll the Worker back to the previous version
 
 ## Game rules (server-enforced)
 
-- There is no minimum: a round can start once one player has joined. A room never holds more than 10, and the host can set a lower cap.
+- There is no minimum: a round can start once one player has joined. A room never holds more than 40, and the host can set a lower cap.
 - Once a round has started, new players can't join unless the host turns on **Allow late joining**.
 - Balls are drawn from a server-side shuffled pool, so a number can never repeat.
 - A cell only counts as marked if its number has really been called. The FREE centre always counts.

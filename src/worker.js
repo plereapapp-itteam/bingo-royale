@@ -117,7 +117,7 @@ export class BingoRoom extends DurableObject {
       hostToken: randomToken(24),
       createdAt: now,
       lastActivity: now,
-      settings: sanitizeSettings(opts, { maxPlayers: 10, pattern: 'anyline', mode: 'manual', interval: 10, allowLateJoin: false }),
+      settings: sanitizeSettings(opts, { maxPlayers: 40, pattern: 'anyline', mode: 'manual', interval: 10, allowLateJoin: false }),
       phase: 'lobby',
       round: 1,
       roundStartedAt: null,
