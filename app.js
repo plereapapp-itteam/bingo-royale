@@ -422,12 +422,12 @@
   const BALL_HEX = { B: '#2f7bff', I: '#ff3b5c', N: '#a26bff', G: '#1fc773', O: '#ff9f1c' };
   // Stage geometry in "machine widths": machine is 1×1 at top-left, stage is 1.6 × 1.24,
   // doctor sprite cell (444 px) is 0.95 wide with its top-left at (0.746, 0.3157).
-  const U = { W: 1.6, H: 1.24, DL: 0.7758, DT: 0.3157, DS: 0.95, MT: 0.0124 }; // MT = machine nudged down so the tray meets his hand
+  const U = { W: 1.6, H: 1.24, DL: 0.8087, DT: 0.3157, DS: 0.95, MT: 0.0402 }; // MT = machine nudged down so the tray meets his hand
   const FRAME_URL = {};
-  [['draw', 18], ['cheer', 18]].forEach(([sh, n]) => { for (let i = 1; i <= n; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
+  [['draw', 32], ['cheer', 18]].forEach(([sh, n]) => { for (let i = 1; i <= n; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
   const CHEER = Array.from({ length: 18 }, (_, i) => `cheer${i + 1}`);
   // Where the ball sits in the doctor's hand in each frame: [x, y, diameter] in sprite-cell pixels.
-  const HELD = {"draw8": [66.0, 169.0, 48.4], "draw9": [91.0, 169.2, 44.0], "draw10": [131.2, 160.0, 44.0], "draw11": [151.5, 155.0, 44.0], "draw12": [189.0, 162.0, 44.0], "draw13": [186.2, 157.0, 46.7], "draw14": [170.5, 148.0, 48.4], "draw15": [148.5, 144.8, 45.1], "draw16": [130.5, 121.5, 45.1], "draw17": [125.5, 124.6, 56.1], "draw18": [114.5, 114.0, 58.3]};
+  const HELD = {"draw10": [50.6, 188.6, 51.6], "draw11": [56.0, 188.0, 50.6], "draw12": [80.8, 188.0, 48.9], "draw13": [94.5, 186.5, 49.5], "draw14": [122.5, 175.0, 53.9], "draw15": [163.9, 174.0, 48.7], "draw16": [185.0, 177.5, 48.4], "draw17": [173.5, 180.0, 49.5], "draw18": [159.0, 176.5, 49.5], "draw19": [156.0, 177.5, 50.6], "draw20": [147.0, 172.0, 48.4], "draw21": [120.5, 160.5, 49.5], "draw22": [120.5, 157.5, 53.9], "draw23": [109.0, 146.5, 59.4], "draw24": [95.0, 128.3, 66.0], "draw25": [100.5, 122.0, 64.9], "draw26": [100.5, 128.0, 64.9], "draw27": [98.5, 127.0, 62.7], "draw28": [94.0, 128.6, 63.8], "draw29": [90.0, 128.0, 63.8], "draw30": [86.0, 129.0, 66.0], "draw31": [80.0, 131.0, 70.4], "draw32": [118.5, 124.0, 56.1]};
   // Path through the glass pipe into the tray (machine image pixels, 1254 px wide).
   const PIPE = [[840, 520], [930, 524], [990, 545], [1025, 600], [1032, 680], [1032, 790], [1040, 850], [1150, 852]]
     .map(([x, y]) => [(x / 1254 / U.W) * 100, ((y / 1254 + U.MT) / U.H) * 100]);
@@ -449,6 +449,7 @@
     // time per distance: slow out of the globe, fast down the drop, gentle roll into the tray
     return pts.map((p, i) => { const d = dist[i] / total; return { x: p[0], y: p[1], d, t: d < 0.5 ? Math.pow(d / 0.5, 0.75) * 0.55 : 0.55 + Math.pow((d - 0.5) / 0.5, 1.6) * 0.45 }; });
   })();
+  const CALL_AT = 1150 + 20 * 70; // ms after the draw when he presents the ball and calls it (frame 30)
   const ballHTML = (n, cls = '') => { const L = letterFor(n); return `<span class="rball ${L} ${cls}"><span><i>${L}</i><b>${n}</b></span></span>`; };
 
   class Caller {
@@ -496,16 +497,16 @@
       this.at(ms, () => this.bubble.classList.remove('show'));
     }
     // 0 ms machine roars → 500 ms ball pops out and rolls down the pipe into the tray → 600 ms doctor reaches
-    // → 1150 ms grabs it → reads it → 2250 ms presents it and calls it → 4000 ms back to idle.
+    // → 1150 ms grabs it → reads it → 2550 ms presents it and calls it → back to idle after the call.
     draw(n) {
       this.clear(); this.busy = true;
       const L = letterFor(n), col = BALL_HEX[L];
       this.setBall(this.travel, n, 'travel-ball'); this.setBall(this.held, n, 'held-ball');
       this.travel.style.width = `${(58 / 1254 / U.W) * 100}%`;
       this.stage.classList.add('drawing');
-      // 18-frame draw: look at the machine (1–3) → reach for the tray (4–7) → grab (8) → bring it in (9–12)
-      // → read it (13–14) → raise it (15–16) → present and call it (17–18).
-      this.play(['draw1', 'draw2', 'draw3'], 160);
+      // 32-frame draw: look at the machine (1–4) → reach for the tray (5–9) → grab (10) → bring it in and read it (11–23)
+      // → raise it (24–29) → present it with the other arm open and call it (30–32).
+      ['draw1', 'draw2', 'draw3', 'draw4'].forEach((f, i) => this.at(i * 110, () => this.frame(f)));
       this.at(500, () => {
         this.travel.style.display = 'block';
         if (this.travel.animate) {
@@ -519,12 +520,13 @@
         } else Object.assign(this.travel.style, { left: `${PIPE.at(-1)[0]}%`, top: `${PIPE.at(-1)[1]}%` });
       });
       this.at(1200, () => this.stage.classList.remove('drawing'));
-      [['draw4', 600], ['draw5', 750], ['draw6', 900], ['draw7', 1040]].forEach(([f, t]) => this.at(t, () => this.frame(f)));
-      this.at(1150, () => { this.travel.style.display = 'none'; this.heldOn = true; this.frame('draw8'); });
-      [['draw9', 1250], ['draw10', 1350], ['draw11', 1450], ['draw12', 1550], ['draw13', 1650], ['draw14', 1800], ['draw15', 1950], ['draw16', 2050], ['draw17', 2150]]
-        .forEach(([f, t]) => this.at(t, () => this.frame(f)));
-      this.at(2250, () => { this.frame('draw18'); this.say(L, ` ${n}!`, col, n > 9 ? 4800 : 3000); });
-      this.at(n > 9 ? 7200 : 5400, () => { this.heldOn = false; this.frame('draw1'); this.busy = false; });
+      ['draw5', 'draw6', 'draw7', 'draw8', 'draw9'].forEach((f, i) => this.at(450 + i * 150, () => this.frame(f)));
+      this.at(1150, () => { this.travel.style.display = 'none'; this.heldOn = true; this.frame('draw10'); });
+      for (let k = 11; k <= 29; k++) this.at(1150 + (k - 10) * 70, () => this.frame(`draw${k}`));
+      this.at(CALL_AT, () => { this.frame('draw30'); this.say(L, ` ${n}!`, col, n > 9 ? 4800 : 3000); });
+      this.at(CALL_AT + 70, () => this.frame('draw31'));
+      this.at(CALL_AT + 140, () => this.frame('draw32'));
+      this.at(CALL_AT + (n > 9 ? 4950 : 3150), () => { this.heldOn = false; this.frame('draw1'); this.busy = false; });
     }
     play(frames, step) { frames.forEach((f, i) => this.at(i * step, () => this.frame(f))); return frames.length * step; }
     cheer(name) {
@@ -985,7 +987,7 @@
       callers.forEach((c) => c.draw(n));
       Sound.drawing();
       // The current-ball reveal, chime and voice land when the caller holds the ball up and calls it.
-      setTimeout(() => { if (S && S.drawn[S.drawn.length - 1] === n) { setCurrentBall(n, true); Sound.ball(); speakBall(n); renderBoards(); } }, 2250);
+      setTimeout(() => { if (S && S.drawn[S.drawn.length - 1] === n) { setCurrentBall(n, true); Sound.ball(); speakBall(n); renderBoards(); } }, CALL_AT);
     } else if (st.drawn.length !== shownBallCount) {
       shownBallCount = st.drawn.length;
       setCurrentBall(st.drawn[st.drawn.length - 1], false);
