@@ -419,12 +419,13 @@
   // ═════════════════════════════════════════════════════════
   //  3D STAGE — real machine, ball rolling out of the pipe, and the doctor caller (sprite frames)
   // ═════════════════════════════════════════════════════════
+  const ASSET_V = '1.12.1'; // bump on every release so browsers fetch fresh frames instead of old cached ones
   const BALL_HEX = { B: '#2f7bff', I: '#ff3b5c', N: '#a26bff', G: '#1fc773', O: '#ff9f1c' };
   // Stage geometry in "machine widths": machine is 1×1 at top-left, stage is 1.6 × 1.24,
   // doctor sprite cell (444 px) is 0.95 wide with its top-left at (0.746, 0.3157).
   const U = { W: 1.6, H: 1.24, DL: 0.7747, DT: 0.3157, DS: 0.95, MT: -0.0092 }; // MT = machine nudged down so the tray meets his hand
   const FRAME_URL = {};
-  [['draw', 18], ['cheer', 18]].forEach(([sh, n]) => { for (let i = 1; i <= n; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp`; FRAME_URL[sh + i] = im.src; } });
+  [['draw', 18], ['cheer', 18]].forEach(([sh, n]) => { for (let i = 1; i <= n; i++) { const im = new Image(); im.src = `img/${sh}${i}.webp?v=${ASSET_V}`; FRAME_URL[sh + i] = im.src; } });
   const CHEER = Array.from({ length: 18 }, (_, i) => `cheer${i + 1}`);
   // Where the ball sits in the doctor's hand in each frame: [x, y, diameter] in sprite-cell pixels.
   const HELD = {"draw8": [66.5, 165.5, 47.3], "draw9": [90.2, 168.5, 44.4], "draw10": [131.0, 158.0, 44.0], "draw11": [150.5, 153.0, 44.0], "draw12": [189.0, 160.5, 45.1], "draw13": [186.4, 158.0, 46.2], "draw14": [171.5, 149.0, 48.4], "draw15": [146.5, 142.5, 45.1], "draw16": [128.5, 121.0, 46.2], "draw17": [125.0, 124.0, 57.2], "draw18": [119.5, 121.5, 58.3]};
@@ -1427,7 +1428,9 @@
     deferredInstall = null; $('#btn-install').classList.add('hidden');
   };
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {}));
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !navigator.serviceWorker.controller) return; reloaded = true; if (!conn) location.reload(); });
   }
 
   // ═════════════════════════════════════════════════════════
